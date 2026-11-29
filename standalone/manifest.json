@@ -1,53 +1,53 @@
 {
-  "version": "0.5.4",
-  "sha256": "cdacdc9ddf45a999fc8dad2bd79576182d295fe9a5e5491e2e754731f0af59e9",
+  "packageUrl": "https://raw.githubusercontent.com/d0ngkyu/icarus-field-hud/414be0820d23ec0350d327eb1912f76cabc72843/standalone/releases/0.5.5/package.zip",
+  "size": 4206209,
+  "sha256": "666d391a673fee8444cf2f9f9154934734880a9e2cc3b33b2d29f42ec1e467f8",
   "files": [
     {
-      "sha256": "6848448e5a22b50ab6f42c46f6027ec921cb4188fb85c6fbd3087f1ae8a1543d",
       "path": "IcarusSoloItems.exe",
-      "size": 3161088
+      "size": 3167232,
+      "sha256": "7061a06825bb738c425d3412bf6e89e21602896bf564450b961531da98dae589"
     },
     {
-      "sha256": "d8c88a750243da730874c5442b182ed2bddd8e9776ab9f5278f59882732c8473",
       "path": "DesktopLauncher.exe",
-      "size": 187392
+      "size": 187392,
+      "sha256": "e8485217d4feaf7d1d51f266bf307c7344b4deab26f3bf95c666372a99c921af"
     },
     {
-      "sha256": "936e27db7f8aaf19ed8cb693caedcbb88eb05d473eb05bd23c7908c9592a76c5",
       "path": "catalog.json",
-      "size": 458685
+      "size": 458685,
+      "sha256": "936e27db7f8aaf19ed8cb693caedcbb88eb05d473eb05bd23c7908c9592a76c5"
     },
     {
-      "sha256": "afa5d0eb68977ec009b37fa80607f1a2cab76286d6c68cc71e23d3cd57ffa70c",
       "path": "README.md",
-      "size": 11898
+      "size": 12209,
+      "sha256": "d289bc46f82c8d588f04896e4aeee4c77fb9a48ce4476bea66c53eae68f23a72"
     },
     {
-      "sha256": "071ddbc5e5e36dcc4de4597a951f82769ea2e100b156c3538a88695e678c1095",
       "path": "Scripts/main.lua",
-      "size": 19940
+      "size": 24489,
+      "sha256": "95f20fbd377ea8452ef59f10188dca3c5207db5e1dc3a0899849929f07cc6470"
     },
     {
-      "sha256": "17b6ec004b26ceba8f966ee89ccdaa5a29381d2e47abd55555b8f73ab748b40c",
       "path": "Scripts/catalog.lua",
-      "size": 94779
+      "size": 94779,
+      "sha256": "17b6ec004b26ceba8f966ee89ccdaa5a29381d2e47abd55555b8f73ab748b40c"
     },
     {
-      "sha256": "fcd538e5994b9bb833622d425ae346f4e0692f02d4b0025114a559f9b6286022",
       "path": "tools/repak.exe",
-      "size": 4541952
+      "size": 4541952,
+      "sha256": "fcd538e5994b9bb833622d425ae346f4e0692f02d4b0025114a559f9b6286022"
     },
     {
-      "sha256": "a5d6edefbaef9f29630341b86722c4039844b7b520d79b1a3bfd6b87cab62db6",
       "path": "tools/LICENSE-MIT",
-      "size": 1095
+      "size": 1095,
+      "sha256": "a5d6edefbaef9f29630341b86722c4039844b7b520d79b1a3bfd6b87cab62db6"
     },
     {
-      "sha256": "20fe7b00e904ed690e3b9fd6073784d3fc428141dbd10b81c01fd143d0797f58",
       "path": "tools/LICENSE-APACHE",
-      "size": 9899
+      "size": 9899,
+      "sha256": "20fe7b00e904ed690e3b9fd6073784d3fc428141dbd10b81c01fd143d0797f58"
     }
   ],
-  "packageUrl": "https://raw.githubusercontent.com/d0ngkyu/icarus-field-hud/c867943f14630b466116056202b04aec570f2443/standalone/releases/0.5.4/package.zip",
-  "size": 4202799
+  "version": "0.5.5"
 }
