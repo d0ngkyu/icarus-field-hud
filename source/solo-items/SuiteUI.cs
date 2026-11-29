@@ -50,7 +50,7 @@ public partial class ItemTool {
         if(index==11){ShowAppSettings();LayoutNewPanel();return;}
         if(index==10){ShowGameTime();LayoutNewPanel();return;}
         if(index==9){ShowTeleport();LayoutNewPanel();return;}
-        PanelLabel("버튼으로 고르고, 아래의 ‘설정 적용’을 누르세요. 게임을 새로 실행하면 적용됩니다.",26,66,925,28,10,false).ForeColor=muted;
+        if(index!=8)PanelLabel("버튼으로 고르고, 아래의 ‘설정 적용’을 누르세요. 게임을 새로 실행하면 적용됩니다.",26,66,925,28,10,false).ForeColor=muted;
         switch(index){
             case 1:SettingRow("기본 최대 체력","Health",100,1000,new[]{100,300,1000},new[]{"기본","3배","10배"},112);break;
             case 2:SettingRow("달리기 · 점프 · 도구 사용량","Stamina",0,100,new[]{100,50,0},new[]{"기본","절반만","소모 없음"},112);break;
@@ -58,8 +58,8 @@ public partial class ItemTool {
             case 4:SettingRow("가방에 들 수 있는 무게","Weight",100,500,new[]{100,200,500},new[]{"기본","2배","5배"},112);break;
             case 5:SettingRow("도구 · 무기 · 방어구 최대 내구도","Durability",100,500,new[]{100,200,500},new[]{"기본","2배","5배"},112);break;
             case 6:SettingRow("달리기 속도","Speed",100,200,new[]{100,150,200},new[]{"기본","1.5배","2배"},112);break;
-            case 8:SettingRow("임신 기간 (원래 시간의 %)","Gestation",10,100,new[]{100,50,10},new[]{"기본","절반","10분의 1"},96);SettingRow("새끼가 자라는 시간 (원래 시간의 %)","Growth",10,100,new[]{100,50,10},new[]{"기본","절반","10분의 1"},180);SettingRow("유전 능력치 합계 상한","Genetics",60,120,new[]{60,90,120},new[]{"기본 60","90","120"},264);
-                PanelLabel("길들인 동물에만 해당합니다. 새끼가 자라는 시간을 줄이면 야생 새끼 길들이기도 빨라져요. 유전 상한은 새로 태어나는 새끼부터.\n진행 중인 임신·성장은 게임을 다시 켠 뒤부터 적용될 수 있습니다.",26,350,910,56,10,false).ForeColor=muted;break;
+            case 8:SettingRow("임신 기간 (원래 시간의 %)","Gestation",10,100,new[]{100,50,10},new[]{"기본","절반","10분의 1"},66);SettingRow("출산 후 다시 임신까지 대기 (원래 시간의 %)","Recovery",10,100,new[]{100,50,10},new[]{"기본","절반","10분의 1"},150);SettingRow("새끼가 자라는 시간 (원래 시간의 %)","Growth",10,100,new[]{100,50,10},new[]{"기본","절반","10분의 1"},234);SettingRow("유전 능력치 합계 상한","Genetics",60,120,new[]{60,90,120},new[]{"기본 60","90","120"},318);
+                PanelLabel("길들인 동물만 · 게임 재실행 후 적용 · 출산 후 대기는 Homestead DLC 필요 · 유전 상한은 새 새끼부터",26,396,910,18,9,false).ForeColor=muted;break;
             case 7:SettingRow("재능 포인트 더하기 · 빼기","Talent",TuneValues.MinTalent,TuneValues.MaxTalent,new[]{-10,0,30},new[]{"-10","기본","+30"},105);SoloRow(222);
                 PanelLabel("재능 포인트는 -30 ~ +60. 줄이기 전에는 게임에서 재능을 먼저 초기화하세요.\n솔로 포인트는 숫자를 고를 수 없고, 레벨당 재능 포인트와 같은 속도로 쌓이게만 바꿀 수 있습니다.",26,318,910,56,11,false).ForeColor=muted;break;
         }

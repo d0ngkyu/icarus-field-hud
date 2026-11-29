@@ -19,10 +19,12 @@ public sealed class TuneValues {
     public int Solo=0;
     // cap on the sum of a bred animal's genetic values (game default 60)
     public int Genetics=60;
+    // tamed animals: percent of the game's wait after giving birth before they can be bred again; 100 = unchanged
+    public int Recovery=100;
     public const int MaxTalent=60, MinTalent=-30;
-    public bool IsDefault {get{return Health==100&&Stamina==100&&Oxygen==100&&Food==100&&Water==100&&Weight==100&&Durability==100&&Speed==100&&Talent==0&&Gestation==100&&Growth==100&&Solo==0&&Genetics==60;}}
+    public bool IsDefault {get{return Health==100&&Stamina==100&&Oxygen==100&&Food==100&&Water==100&&Weight==100&&Durability==100&&Speed==100&&Talent==0&&Gestation==100&&Growth==100&&Solo==0&&Genetics==60&&Recovery==100;}}
     public void Validate(){
-        if(Health<100||Health>1000||Solo<0||Solo>1||Genetics<60||Genetics>120||Gestation<10||Gestation>100||Growth<10||Growth>100||Weight<100||Weight>500||Durability<100||Durability>500||Speed<100||Speed>200||Talent<MinTalent||Talent>MaxTalent||new[]{Stamina,Oxygen,Food,Water}.Any(x=>x<0||x>100)) throw new Exception("설정 범위를 확인해 주세요.");
+        if(Recovery<10||Recovery>100||Health<100||Health>1000||Solo<0||Solo>1||Genetics<60||Genetics>120||Gestation<10||Gestation>100||Growth<10||Growth>100||Weight<100||Weight>500||Durability<100||Durability>500||Speed<100||Speed>200||Talent<MinTalent||Talent>MaxTalent||new[]{Stamina,Oxygen,Food,Water}.Any(x=>x<0||x>100)) throw new Exception("설정 범위를 확인해 주세요.");
     }
 }
 public sealed class TuneRecord {
@@ -82,7 +84,12 @@ public static class Tuner {
         Scale(values,"(Value=\"BaseOxygenConsumedPerStaminaUsed_+%\")",v.Oxygen,false);
         Scale(values,"(Value=\"BaseFoodConsumedPerStaminaUsed_+%\")",v.Food,false);
         Scale(values,"(Value=\"BaseWaterConsumedPerStaminaUsed_+%\")",v.Water,false);
-        if(v.Health!=100||v.Weight!=100||v.Speed!=100||v.Oxygen!=100||v.Food!=100||v.Water!=100)result[Stats]=Json().Serialize(s);
+        if(v.Recovery!=100){
+            // the game has no wait-time field; owned tames get the player's BaseTamedCreatureFertilizationRecoverySpeed_+% (D_TamedCreatureModifiers.Recovery_Speed)
+            string key="(Value=\"BaseTamedCreatureFertilizationRecoverySpeed_+%\")";int bonus=(int)Math.Round(10000m/v.Recovery)-100;
+            values[key]=(values.ContainsKey(key)?Convert.ToInt32(values[key]):0)+bonus;
+        }
+        if(v.Recovery!=100||v.Health!=100||v.Weight!=100||v.Speed!=100||v.Oxygen!=100||v.Food!=100||v.Water!=100)result[Stats]=Json().Serialize(s);
         if(v.Stamina!=100){
             var a=Obj(Json().DeserializeObject(actions));int changed=0;
             foreach(var r in Rows(a)){if(((string)r["Name"]).StartsWith("Mount_"))continue;foreach(var key in new[]{"BeginActionCost","EndActionCost","PerSecondCost"})if(r.ContainsKey(key)){r[key]=Convert.ToDecimal(r[key])*v.Stamina/100m;changed++;}}

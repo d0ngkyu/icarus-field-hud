@@ -205,7 +205,7 @@ public partial class ItemTool : Form {
         foreach(int n in new[]{0,1001}) {bool rejected=false;try{Request("Fiber",n);}catch{rejected=true;}if(!rejected)throw new Exception("Range failed");}
         if(!Request("Fiber",1000).EndsWith("|Fiber|1000"))throw new Exception("Maximum quantity failed");
         bool invalid=false;try{Request("../bad",1);}catch{invalid=true;}if(!invalid)throw new Exception("ID failed");
-        TalentTest();AnimalTest();TeleportTest();SoloTest();GeneticsTest();TimeTest();
+        TalentTest();AnimalTest();RecoveryTest();TeleportTest();SoloTest();GeneticsTest();TimeTest();
         File.WriteAllText(Path.Combine(Base,"self-test.txt"),"PASS: catalog, request protocol, quantity limits, invalid identifier, talent bonus row, animal times, health 10x, teleport requests, solo curve, genetics cap, game time",Utf8);
     }
     static void TalentTest(){
@@ -221,6 +221,16 @@ public partial class ItemTool : Form {
         foreach(int n in new[]{TuneValues.MinTalent-1,TuneValues.MaxTalent+1}){bool bad=false;try{new TuneValues{Talent=n}.Validate();}catch{bad=true;}if(!bad)throw new Exception("Talent range");}
         var neg=Tuner.Transform(stats,null,null,null,talents,new TuneValues{Talent=-10});if(!neg[Tuner.Talents].Contains("-10"))throw new Exception("Negative talent row");
         var old=Tuner.Json().Deserialize<TuneValues>("{\"Health\":200}");if(old.Talent!=0)throw new Exception("Old settings must load with no bonus");
+    }
+    static void RecoveryTest(){
+        string stats="{\"Rows\":[{\"Name\":\"Base_Stats\",\"StatsGranted\":{\"(Value=\\\"BaseMaximumHealth_+\\\")\":100,\"(Value=\\\"BaseWeightCapacity_+\\\")\":1,\"(Value=\\\"SprintMovementSpeedCoefficient_%\\\")\":1,\"(Value=\\\"BaseOxygenConsumptionPerHour_+\\\")\":1,\"(Value=\\\"BaseFoodConsumptionPerHour_+\\\")\":1,\"(Value=\\\"BaseWaterConsumptionPerHour_+\\\")\":1}}]}";
+        var r=Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues{Recovery=10});
+        if(r.Count!=1||!r[Tuner.Stats].Contains("BaseTamedCreatureFertilizationRecoverySpeed_+%\\\")\":900"))throw new Exception("Recovery 10%: "+(r.Count>0?r[Tuner.Stats]:""));
+        r=Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues{Recovery=50});
+        if(!r[Tuner.Stats].Contains("\":100}")||!r[Tuner.Stats].Contains("RecoverySpeed_+%\\\")\":100"))throw new Exception("Recovery 50%");
+        if(Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues()).Count!=0)throw new Exception("Recovery default");
+        foreach(int n in new[]{9,101}){bool bad=false;try{new TuneValues{Recovery=n}.Validate();}catch{bad=true;}if(!bad)throw new Exception("Recovery range");}
+        if(Tuner.Json().Deserialize<TuneValues>("{\"Health\":200}").Recovery!=100)throw new Exception("Old settings recovery");
     }
     static void GeneticsTest(){
         string keys="";foreach(var k in new[]{"BaseMaximumHealth_+","BaseWeightCapacity_+","SprintMovementSpeedCoefficient_%","BaseOxygenConsumptionPerHour_+","BaseFoodConsumptionPerHour_+","BaseWaterConsumptionPerHour_+"})keys+=(keys==""?"":",")+"\"(Value=\\\""+k+"\\\")\":100";
