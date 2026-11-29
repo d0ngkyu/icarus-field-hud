@@ -1188,3 +1188,4 @@ A/B/C 모두 종료 프로토콜, 업데이트 실패 표시, 개인 월드 격�
 - 사용자 확인: 게임을 한 번 켠 뒤 HUD 설정 › 문제 해결 › '게임 업데이트 호환' 줄이 새 빌드에서 '정상'인지, 탈것 정보 창을 열었을 때 동물 탭에 능력치가 나오는지.
 - 11-28 19:40 0.4.6 (사용자 요청): 동물 번식 탭에 유전 능력치 합계 상한 60~120(Config/D_GameplayConfig MaxGeneticCombination). 실제 의미·효과 미검증. Actions 46135333408.
 - 11-29 23:45 0.4.7 (사용자 요청): 게임 시간 탭 — TimeOfDaySubsystem SetTimeOfDayHour/SetTimeScale(원래 배율 기억, 50/100/200%), 싱글·60초·범위 검사. Lua 27/27. Actions 46273541017. 실게임 미검증(속도가 작물·배고픔에도 영향 주는지 포함).
+- 11-29 23:50 0.4.8: 사용자 크래시(SetTimeScale→CalcSecondsPerGameDay→FRichCurve::Eval 접근 위반). 시간 속도 제거(모드는 SPEED 요청을 SetTimeScale 호출 없이 거부), 시각 바꾸기만 유지. Actions 46273994665.
