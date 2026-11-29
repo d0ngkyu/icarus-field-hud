@@ -1,53 +1,53 @@
 {
-  "packageUrl": "https://raw.githubusercontent.com/d0ngkyu/icarus-field-hud/45651d517b9e7c593f47cea365a0070ec7b8679b/standalone/releases/0.4.9/package.zip",
-  "sha256": "3c22ce41abbc8023531eea982c7c73e8151c5bb8274d7f221841f970605bb665",
+  "size": 4199774,
+  "sha256": "801af32a5a2569113e32e6f2cb038d3e80ee934b304eb5e2d04fc5deb60d599b",
+  "packageUrl": "https://raw.githubusercontent.com/d0ngkyu/icarus-field-hud/7574df8c31c29280dd8f9f647344fc312e1fe134/standalone/releases/0.5.0/package.zip",
+  "version": "0.5.0",
   "files": [
     {
-      "sha256": "738db2eb6c85f26e2410c03fc61f3b85ce5f2897cde342182b61b76b10561c35",
+      "size": 3154944,
       "path": "IcarusSoloItems.exe",
-      "size": 3152896
+      "sha256": "a94645814d658975373e4535972f902f2863d861be6bf99fcab330cdadf8216b"
     },
     {
-      "sha256": "9c425d5d81f083a7ae3de27eec6a46dfdaa2cb81b17f9ca1d0472231e3492227",
+      "size": 187392,
       "path": "DesktopLauncher.exe",
-      "size": 187392
+      "sha256": "942c5cd508ac2837c80e7bae3a3fe0597ae940c0b12797c08821b92312d63952"
     },
     {
-      "sha256": "936e27db7f8aaf19ed8cb693caedcbb88eb05d473eb05bd23c7908c9592a76c5",
+      "size": 458685,
       "path": "catalog.json",
-      "size": 458685
+      "sha256": "936e27db7f8aaf19ed8cb693caedcbb88eb05d473eb05bd23c7908c9592a76c5"
     },
     {
-      "sha256": "65023676410e3d0309dfc657b0af3489b9dc1660cf62be87c1a0490e6e6d7e1c",
+      "size": 10807,
       "path": "README.md",
-      "size": 10396
+      "sha256": "081c6cbccf2f267d647240fa18fa58af6de42146598b69fd4f83dd59492308ca"
     },
     {
-      "sha256": "733c4c638ece18d1fb1e07a2da8e832e8c297ffd498c1869ed8ad5b309b21056",
+      "size": 18119,
       "path": "Scripts/main.lua",
-      "size": 18119
+      "sha256": "733c4c638ece18d1fb1e07a2da8e832e8c297ffd498c1869ed8ad5b309b21056"
     },
     {
-      "sha256": "17b6ec004b26ceba8f966ee89ccdaa5a29381d2e47abd55555b8f73ab748b40c",
+      "size": 94779,
       "path": "Scripts/catalog.lua",
-      "size": 94779
+      "sha256": "17b6ec004b26ceba8f966ee89ccdaa5a29381d2e47abd55555b8f73ab748b40c"
     },
     {
-      "sha256": "fcd538e5994b9bb833622d425ae346f4e0692f02d4b0025114a559f9b6286022",
+      "size": 4541952,
       "path": "tools/repak.exe",
-      "size": 4541952
+      "sha256": "fcd538e5994b9bb833622d425ae346f4e0692f02d4b0025114a559f9b6286022"
     },
     {
-      "sha256": "a5d6edefbaef9f29630341b86722c4039844b7b520d79b1a3bfd6b87cab62db6",
+      "size": 1095,
       "path": "tools/LICENSE-MIT",
-      "size": 1095
+      "sha256": "a5d6edefbaef9f29630341b86722c4039844b7b520d79b1a3bfd6b87cab62db6"
     },
     {
-      "sha256": "20fe7b00e904ed690e3b9fd6073784d3fc428141dbd10b81c01fd143d0797f58",
+      "size": 9899,
       "path": "tools/LICENSE-APACHE",
-      "size": 9899
+      "sha256": "20fe7b00e904ed690e3b9fd6073784d3fc428141dbd10b81c01fd143d0797f58"
     }
-  ],
-  "size": 4199075,
-  "version": "0.4.9"
+  ]
 }
