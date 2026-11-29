@@ -1189,3 +1189,4 @@ A/B/C 모두 종료 프로토콜, 업데이트 실패 표시, 개인 월드 격�
 - 11-28 19:40 0.4.6 (사용자 요청): 동물 번식 탭에 유전 능력치 합계 상한 60~120(Config/D_GameplayConfig MaxGeneticCombination). 실제 의미·효과 미검증. Actions 46135333408.
 - 11-29 23:45 0.4.7 (사용자 요청): 게임 시간 탭 — TimeOfDaySubsystem SetTimeOfDayHour/SetTimeScale(원래 배율 기억, 50/100/200%), 싱글·60초·범위 검사. Lua 27/27. Actions 46273541017. 실게임 미검증(속도가 작물·배고픔에도 영향 주는지 포함).
 - 11-29 23:50 0.4.8: 사용자 크래시(SetTimeScale→CalcSecondsPerGameDay→FRichCurve::Eval 접근 위반). 시간 속도 제거(모드는 SPEED 요청을 SetTimeScale 호출 없이 거부), 시각 바꾸기만 유지. Actions 46273994665.
+- 11-29 23:55 0.4.9: 사용자 "로딩 화면에서 바꿔서 튕긴 것 같다, 취소" → 시간 속도 복구. 시계 동작(시각·배율>0) 확인 후 5초 대기, 같은 플레이어·같은 시계일 때만 SetTimeScale. 로딩 중 거절. Lua 27/27. Actions 46274252766. 원인 추정은 미확정.
