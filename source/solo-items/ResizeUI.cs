@@ -72,7 +72,7 @@ public partial class ItemTool {
                         if(c.IsDisposed)continue;
                         if(c.Right>c.Parent.ClientSize.Width+2||c.Bottom>c.Parent.ClientSize.Height+2)throw new Exception("Clipped control: "+c.Text+" at "+size);
                     }
-                    if(tab==8){form.animalPage=1;form.ShowTab(8);foreach(var c in form.layoutSpecs.Keys){if(c.IsDisposed)continue;if(c.Right>c.Parent.ClientSize.Width+2||c.Bottom>c.Parent.ClientSize.Height+2)throw new Exception("Clipped control: "+c.Text+" at "+size);}form.animalPage=0;form.ShowTab(8);}
+                    if(tab==8){foreach(int pg in new[]{1,2}){form.animalPage=pg;form.ShowTab(8);foreach(var c in form.layoutSpecs.Keys){if(c.IsDisposed)continue;if(c.Right>c.Parent.ClientSize.Width+2||c.Bottom>c.Parent.ClientSize.Height+2)throw new Exception("Clipped control: "+c.Text+" at "+size);}}form.animalPage=0;form.ShowTab(8);}
                     if(form.tuning.Health!=200||!form.dirty)throw new Exception("Resize lost pending values");
                     if(form.amount.Value!=1000)throw new Exception("Resize lost selected quantity");
                 }

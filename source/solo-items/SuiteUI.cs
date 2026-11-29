@@ -46,8 +46,8 @@ public partial class ItemTool {
         for(int i=0;i<tabs.Count;i++){tabs[i].BackColor=i==index?gold:Color.FromArgb(34,44,55);tabs[i].ForeColor=i==index?Color.FromArgb(25,29,32):ForeColor;}
         UpdateDesign();tuningPanel.Visible=index!=0;if(index==0)return;ClearPanel();
         string[] titles={"","얼마나 튼튼하게 할까요?","스태미나를 얼마나 쓸까요?","산소 · 배고픔 · 목마름","얼마나 많이 들고 갈까요?","장비를 얼마나 오래 쓸까요?","얼마나 빠르게 달릴까요?","재능 포인트를 더 받을까요?","동물 번식을 얼마나 빠르게?","어디로 갈까요?","게임 시간을 바꿀까요?","앱 설정"};
-        PanelLabel(index==11?"자동 업데이트":index==10?"게임 시간":index==9?"텔레포트":"내 플레이에 맞게 고르세요",26,22,index==8?560:900,39,18,true);
-        if(index==8)for(int i=0;i<2;i++){int pg=i;var b=PanelButton(i==0?"번식":"능력치",600+i*178,20,170,()=>{animalPage=pg;ShowTab(8);});b.Height=40;b.Font=Ui(11,true);bool on=animalPage==i;b.BackColor=on?Color.FromArgb(61,52,39):Color.FromArgb(34,44,55);b.ForeColor=on?gold:ForeColor;b.FlatAppearance.BorderSize=on?1:0;b.FlatAppearance.BorderColor=gold;}
+        PanelLabel(index==11?"자동 업데이트":index==10?"게임 시간":index==9?"텔레포트":"내 플레이에 맞게 고르세요",26,22,index==8?460:900,39,18,true);
+        if(index==8)for(int i=0;i<3;i++){int pg=i;var b=PanelButton(i==0?"번식":i==1?"능력치":"유전",500+i*152,20,144,()=>{animalPage=pg;ShowTab(8);});b.Height=40;b.Font=Ui(11,true);bool on=animalPage==i;b.BackColor=on?Color.FromArgb(61,52,39):Color.FromArgb(34,44,55);b.ForeColor=on?gold:ForeColor;b.FlatAppearance.BorderSize=on?1:0;b.FlatAppearance.BorderColor=gold;}
         if(index==11){ShowAppSettings();LayoutNewPanel();return;}
         if(index==10){ShowGameTime();LayoutNewPanel();return;}
         if(index==9){ShowTeleport();LayoutNewPanel();return;}
@@ -59,7 +59,8 @@ public partial class ItemTool {
             case 4:SettingRow("가방에 들 수 있는 무게","Weight",100,500,new[]{100,200,500},new[]{"기본","2배","5배"},112);break;
             case 5:SettingRow("도구 · 무기 · 방어구 최대 내구도","Durability",100,500,new[]{100,200,500},new[]{"기본","2배","5배"},112);break;
             case 6:SettingRow("달리기 속도","Speed",100,200,new[]{100,150,200},new[]{"기본","1.5배","2배"},112);break;
-            case 8:if(animalPage==1){
+            case 8:if(animalPage==2){ShowGenes();LayoutNewPanel();return;}
+                if(animalPage==1){
                 PresetRow("체력","TameHealth",new[]{0,50,100,300},new[]{"기본","+50%","2배","4배"},66);
                 PresetRow("스태미나","TameStamina",new[]{0,50,100,300},new[]{"기본","+50%","2배","4배"},112);
                 PresetRow("공격력","TameDamage",new[]{0,50,100,200},new[]{"기본","+50%","2배","3배"},158);

@@ -141,3 +141,19 @@ test('animal rest: ends nearby Animal_Resting only, single player only',()=>{
  run(rest+`standalone=false;authority=true;players=2;files['time.txt']='${id}|1000|REST|0';autoLoop();assert(near.RemainingTime==600 and files['status.txt']:find('|ERROR|',1,true))`);
  run(rest+`near.SetModifierLifeTime=function() end;files['time.txt']='${id}|1000|REST|0';autoLoop();assert(near.RemainingTime==1,'falls back to RemainingTime')`);
 });
+
+const genes=`function mkArr(vals) local a={};local names={'Vitality','Endurance','Muscle','Agility','Toughness','Hardiness','Utility'};for i,n in ipairs(names) do a[i]={GeneticValue={RowName={ToString=function() return n end}},Value=vals[i]} end;a.GetArrayNum=function() return #names end;return a end
+ PC.K2_GetActorLocation=function() return {X=0.0,Y=0.0,Z=0.0} end
+ function mkG(x,vals) local owner={IsValid=function() return true end,GetAddress=function() return 50+x end,GetFName=function() return {ToString=function() return 'BP_Mount_Moa_C_'..x end} end,K2_GetActorLocation=function() return {X=x,Y=0.0,Z=0.0} end};local g={CreatureGenetics=mkArr(vals),refreshed=0};g.IsValid=function() return true end;g.GetOwner=function() return owner end;g.OnRep_GeneticValues=function(self) self.refreshed=self.refreshed+1 end;return g end
+ near=mkG(300.0,{1,2,3,4,5,6,7});far=mkG(1200.0,{0,0,0,0,0,0,0});out=mkG(9000.0,{0,0,0,0,0,0,0})
+ FindAllOf=function(n) assert(n=='GeneticsComponent');return {far,out,near} end;`;
+test('genetics: read and set the nearest animal only, single player only, 0-100',()=>{
+ run(genes+`files['genes.txt']='${id}|1000|READ';autoLoop();assert(files['genes-here.txt']=='${id}|BP_Mount_Moa_C_300.0|1,2,3,4,5,6,7' or files['genes-here.txt']=='${id}|BP_Mount_Moa_C_300|1,2,3,4,5,6,7', files['genes-here.txt']);assert(files['status.txt']:find('|SENT|0|GENES_READ',1,true))`);
+ run(genes+`files['genes.txt']='${id}|1000|SET|20,20,20,20,20,20,20';autoLoop()
+  for i=1,7 do assert(near.CreatureGenetics[i].Value==20) assert(far.CreatureGenetics[i].Value==0) end
+  assert(near.refreshed==1 and files['status.txt']:find('|SENT|7|GENES',1,true) and calls==0)`);
+ run(genes+`files['genes.txt']='${id}|1000|SET|20,20,20,20,20,20,101';autoLoop();assert(near.CreatureGenetics[1].Value==1 and files['status.txt']:find('|ERROR|',1,true))`);
+ run(genes+`files['genes.txt']='${id}|1000|SET|1,2,3';autoLoop();assert(near.CreatureGenetics[1].Value==1 and files['status.txt']:find('|ERROR|',1,true))`);
+ run(genes+`standalone=false;authority=true;players=2;files['genes.txt']='${id}|1000|SET|20,20,20,20,20,20,20';autoLoop();assert(near.CreatureGenetics[1].Value==1 and files['status.txt']:find('|ERROR|',1,true))`);
+ run(genes+`FindAllOf=function() return {out} end;files['genes.txt']='${id}|1000|READ';autoLoop();assert(files['status.txt']:find('|ERROR|',1,true) and not files['genes-here.txt'])`);
+});

@@ -182,13 +182,16 @@ public partial class ItemTool : Form {
         list.EndUpdate();
     }
     void ReadStatus() {
-        ReadHere();
+        ReadHere();ReadGenesHere();
         if(lastId=="") return;
         try {
             var p=File.ReadAllText(Path.Combine(ModPath(game.Text),"status.txt"),Utf8).Split('|');
             if(p.Length<4 || p[0]!=lastId) return;
             if(p[1]=="WAIT"&&p[3]=="TIME") {message.Text="월드 확인 중… 5초 뒤 속도가 바뀝니다.";return;}
             if(p[1]=="SENT"&&p[3]=="REST") {message.Text="근처 동물 "+p[2]+"마리의 휴식을 끝냈습니다. 곧 다시 번식할 수 있어요.";lastId="";return;}
+            if(p[1]=="SENT"&&p[3]=="GENES_READ") {lastId="";return;}
+            if(p[1]=="SENT"&&p[3]=="GENES") {message.Text=(genesAnimal==""?"동물":genesAnimal)+" 유전 수치를 바꿨습니다. 능력치는 게임을 다시 불러오면 확실히 반영돼요.";lastId="";return;}
+            if(p[1]=="ERROR"&&activeTab==8) {message.Text="동물 기능 실패: "+p[3];lastId="";genesId="";return;}
             if(p[1]=="SENT"&&p[3]=="TIME") {message.Text="게임 시간을 바꿨습니다.";lastId="";return;}
             if(p[1]=="ERROR"&&activeTab==10) {message.Text="바꾸지 못했습니다: "+p[3];lastId="";return;}
             if(p[1]=="SENT"&&(p[3]=="TELEPORT"||p[3]=="HERE")) {if(p[3]=="TELEPORT")message.Text="이동했습니다. 위험하면 ‘이동 전 위치로’를 누르세요.";lastId="";return;}
@@ -206,7 +209,7 @@ public partial class ItemTool : Form {
         foreach(int n in new[]{0,1001}) {bool rejected=false;try{Request("Fiber",n);}catch{rejected=true;}if(!rejected)throw new Exception("Range failed");}
         if(!Request("Fiber",1000).EndsWith("|Fiber|1000"))throw new Exception("Maximum quantity failed");
         bool invalid=false;try{Request("../bad",1);}catch{invalid=true;}if(!invalid)throw new Exception("ID failed");
-        TalentTest();AnimalTest();RecoveryTest();TameStatTest();TeleportTest();SoloTest();GeneticsTest();TimeTest();
+        TalentTest();AnimalTest();RecoveryTest();TameStatTest();GenesTest();TeleportTest();SoloTest();GeneticsTest();TimeTest();
         File.WriteAllText(Path.Combine(Base,"self-test.txt"),"PASS: catalog, request protocol, quantity limits, invalid identifier, talent bonus row, animal times, health 10x, teleport requests, solo curve, genetics cap, game time",Utf8);
     }
     static void TalentTest(){

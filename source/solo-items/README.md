@@ -1,4 +1,6 @@
-# 아이카루스 싱글 도구 0.5.4
+# 아이카루스 싱글 도구 0.5.5
+
+0.5.5: 동물 탭 ‘유전’ 페이지. 게임 켠 채로 15m 안 가장 가까운 동물의 유전 7가지(VIR·FIT·PHY·REF·TGH·ADP·INS)를 불러오고 0~100으로 바꿈(genes.txt, GeneticsComponent.CreatureGenetics). 싱글·호스트만. 이후 OnRep_GeneticValues/OnCreatureLevelUpdated 호출.
 
 0.5.4: 동물 탭에 ‘능력치’ 페이지(번식/능력치 전환). 길들인 동물 체력·스태미나·공격력·물리 피해 감소·이동 속도·무게·배고픔/목마름. 캐릭터 Base_Stats에 BaseTamedCreature* 값을 더해 D_TamedCreatureModifiers로 전달(DLC 조건 없는 줄). 게임 재실행 후 적용.
 

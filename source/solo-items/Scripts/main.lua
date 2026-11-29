@@ -13,6 +13,8 @@ local teleport = root .. 'teleport.txt'
 local teleportBack = root .. 'teleport-back.txt'
 local here = root .. 'here.txt'
 local timeReq = root .. 'time.txt'
+local genesReq = root .. 'genes.txt'
+local genesHere = root .. 'genes-here.txt'
 local MAX_QUANTITY, BATCH_SIZE = 1000, 25
 local busy = false
 -- File-only liveness: no UObject lookup or game-thread work in this loop.
@@ -63,6 +65,7 @@ os.remove(request)
 os.remove(processing)
 os.remove(teleport)
 os.remove(timeReq)
+os.remove(genesReq)
 writeStatus('-', 'READY', 0, 'F11')
 local function process()
     local f = io.open(request, 'r')
@@ -336,6 +339,95 @@ local function runTime()
     end) end)
     if not ok then busy = false; writeStatus('-', 'ERROR', 0, err) end
 end
+-- Genetics (single-player tool only): id|time|READ  /  id|time|SET|v1,...,v7 for the animal nearest the player (within 15 m).
+-- Order: Vitality, Endurance, Muscle, Agility, Toughness, Hardiness, Utility (the 7 axes of the in-game genetics chart).
+local GENES = {'Vitality', 'Endurance', 'Muscle', 'Agility', 'Toughness', 'Hardiness', 'Utility'}
+local GENE_RANGE, GENE_MAX = 1500, 100
+local function nearestGenetics(player)
+    assert(type(FindAllOf) == 'function', 'Search unavailable')
+    local me = player:K2_GetActorLocation()
+    assert(me and me.X, 'Position unavailable')
+    local best, bestOwner, bestD
+    for _, g in ipairs(FindAllOf('GeneticsComponent') or {}) do
+        local ok, owner = pcall(function() return g:IsValid() and g:GetOwner() end)
+        if ok and owner and owner:IsValid() and owner:GetAddress() ~= player:GetAddress() then
+            local at = owner:K2_GetActorLocation()
+            if at and at.X then
+                local dx, dy, dz = (at.X - me.X) * 1.0, (at.Y - me.Y) * 1.0, (at.Z - me.Z) * 1.0
+                local d = dx * dx + dy * dy + dz * dz
+                if d <= GENE_RANGE * GENE_RANGE and (not bestD or d < bestD) then best, bestOwner, bestD = g, owner, d end
+            end
+        end
+    end
+    assert(best, 'No animal within 15 m; stand right next to it')
+    return best, bestOwner
+end
+local function readGenes(g)
+    local arr = g.CreatureGenetics
+    local n = arr:GetArrayNum()
+    local values, slots = {}, {}
+    for i = 1, n do
+        local e = arr[i]
+        local name = e.GeneticValue.RowName:ToString()
+        values[name] = e.Value; slots[name] = i
+    end
+    return values, slots, arr
+end
+local function processGenes()
+    local text = readLine(genesReq, 256)
+    os.remove(genesReq)
+    if not text then busy = false; return end
+    local id, timestamp, cmd, rest = text:match('^([a-f0-9]+)|(%d+)|(%u+)|?(.-)%s*$')
+    local ok, err = pcall(function()
+        assert(id and #id == 32, 'Invalid request')
+        local age = os.time() - tonumber(timestamp)
+        assert(age >= -5 and age <= 60, 'Request expired; try again')
+        local pc, player = H.GetPlayerController(), H.GetPlayer()
+        assert(pc and pc:IsValid() and player and player:IsValid(), 'Enter a single-player world first')
+        local mode = soloMode(pc, player)
+        assert(mode == 'SINGLE' or mode == 'HOST', 'Single-player host required')
+        local g, owner = nearestGenetics(player)
+        local name = (owner:GetFName():ToString() or '?'):gsub('[|\r\n]', ' ')
+        local function report(values)
+            local out = {}
+            for i, k in ipairs(GENES) do out[i] = tostring(values[k] or -1) end
+            writeLine(genesHere, id .. '|' .. name .. '|' .. table.concat(out, ','))
+        end
+        if cmd == 'READ' then
+            report((readGenes(g)))
+            writeStatus(id, 'SENT', 0, 'GENES_READ'); return
+        end
+        assert(cmd == 'SET', 'Unknown command')
+        local want = {}
+        for v in rest:gmatch('%-?%d+') do want[#want + 1] = tonumber(v) end
+        assert(#want == #GENES, 'Seven values required')
+        for _, v in ipairs(want) do assert(v >= 0 and v <= GENE_MAX, 'Each value must be 0-' .. GENE_MAX) end
+        local _, slots, arr = readGenes(g)
+        local changed = 0
+        for i, k in ipairs(GENES) do
+            local slot = slots[k]
+            if slot then arr[slot].Value = want[i]; changed = changed + 1 end
+        end
+        assert(changed > 0, 'This animal has no genetics yet')
+        -- let the game refresh the chart and the stats that come from genetics
+        pcall(function() g:OnRep_GeneticValues() end)
+        pcall(function() g:OnCreatureLevelUpdated() end)
+        local after = readGenes(g)
+        report(after)
+        writeStatus(id, 'SENT', changed, 'GENES')
+    end)
+    if not ok then writeStatus(id or '-', 'ERROR', 0, err) end
+    busy = false
+end
+local function runGenes()
+    if busy then return end
+    busy = true
+    local ok, err = pcall(function() ExecuteInGameThread(function()
+        local success, why = pcall(processGenes)
+        if not success then writeStatus('-', 'ERROR', 0, why); busy = false end
+    end) end)
+    if not ok then busy = false; writeStatus('-', 'ERROR', 0, err) end
+end
 -- F11 still works (and also checks single-world readiness without a request).
 RegisterKeyBind(Key.F11, run)
 -- Automatic pickup: a file check every second; game work happens only when a request file exists.
@@ -351,7 +443,8 @@ if type(LoopAsync) == 'function' then
         if pending() then pcall(run)
         elseif not busy then
             local f = io.open(teleport, 'r'); if f then f:close(); pcall(runTeleport)
-            else local t = io.open(timeReq, 'r'); if t then t:close(); pcall(runTime) end end
+            else local t = io.open(timeReq, 'r'); if t then t:close(); pcall(runTime)
+            else local gq = io.open(genesReq, 'r'); if gq then gq:close(); pcall(runGenes) end end end
         end
         return false
     end)
