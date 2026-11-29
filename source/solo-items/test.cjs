@@ -116,3 +116,14 @@ test('teleport falls back when TeleportTo refuses the spot',()=>{
  run(tp.replace(/pc\./g,'PC.')+`PC.K2_TeleportTo=function() return false end;PC.K2_SetActorLocation=function() return false end
   files['teleport.txt']='${id}|1000|GO|Terrain_016|-5000|7000|100';autoLoop();assert(files['status.txt']:find('|ERROR|',1,true) and pos.X==1000)`);
 });
+
+const tod=`hourSet=nil;scale=nil;TOD={IsValid=function() return true end,SetTimeOfDayHour=function(self,h) hourSet=h end,GetTimeScale=function() return scale or 24 end,SetTimeScale=function(self,v) scale=v end};local oldFind=FindFirstOf;FindFirstOf=function(n) if n=='TimeOfDaySubsystem' then return TOD end return oldFind(n) end;`;
+test('game time: set hour and speed (percent of the original scale), single player only',()=>{
+ run(tod+`files['time.txt']='${id}|1000|HOUR|6';autoLoop();assert(hourSet==6 and files['status.txt']:find('|SENT|0|TIME',1,true) and not files['time.txt'])
+  files['time.txt']='${id}|1000|SPEED|50';autoLoop();assert(scale==12)
+  files['time.txt']='${id}|1000|SPEED|200';autoLoop();assert(scale==48,'percent of original, not of the last value')
+  files['time.txt']='${id}|1000|SPEED|100';autoLoop();assert(scale==24 and calls==0)`);
+ for(const [setup,req] of [['','HOUR|24'],['','SPEED|10'],['','SPEED|500'],['standalone=false;authority=true;players=2;','HOUR|6']])
+  run(tod+setup+`files['time.txt']='${id}|1000|${req}';autoLoop();assert(hourSet==nil and scale==nil and files['status.txt']:find('|ERROR|',1,true))`);
+ run(tod+`files['time.txt']='${id}|900|HOUR|6';autoLoop();assert(hourSet==nil)`);
+});

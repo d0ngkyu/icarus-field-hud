@@ -12,6 +12,7 @@ local cancel = root .. 'cancel.txt'
 local teleport = root .. 'teleport.txt'
 local teleportBack = root .. 'teleport-back.txt'
 local here = root .. 'here.txt'
+local timeReq = root .. 'time.txt'
 local MAX_QUANTITY, BATCH_SIZE = 1000, 25
 local busy = false
 -- File-only liveness: no UObject lookup or game-thread work in this loop.
@@ -61,6 +62,7 @@ end
 os.remove(request)
 os.remove(processing)
 os.remove(teleport)
+os.remove(timeReq)
 writeStatus('-', 'READY', 0, 'F11')
 local function process()
     local f = io.open(request, 'r')
@@ -243,6 +245,50 @@ local function runTeleport()
     end) end)
     if not ok then busy = false; writeStatus('-', 'ERROR', 0, err) end
 end
+-- Game time (single-player tool only): id|time|HOUR|0-23  /  id|time|SPEED|percent(25-400)
+local function processTime()
+    local text = readLine(timeReq, 256)
+    os.remove(timeReq)
+    if not text then busy = false; return end
+    local id, timestamp, cmd, value = text:match('^([a-f0-9]+)|(%d+)|(%u+)|(%d+)%s*$')
+    local ok, err = pcall(function()
+        assert(id and #id == 32, 'Invalid request')
+        local age = os.time() - tonumber(timestamp)
+        assert(age >= -5 and age <= 60, 'Request expired; try again')
+        local pc, player = H.GetPlayerController(), H.GetPlayer()
+        assert(pc and pc:IsValid() and player and player:IsValid(), 'Enter a single-player world first')
+        local mode = soloMode(pc, player)
+        assert(mode == 'SINGLE' or mode == 'HOST', 'Single-player host required')
+        local tod = FindFirstOf('TimeOfDaySubsystem')
+        assert(tod and tod:IsValid(), 'Game clock not found')
+        local n = tonumber(value)
+        if cmd == 'HOUR' then
+            assert(n and n >= 0 and n <= 23, 'Hour must be 0-23')
+            tod:SetTimeOfDayHour(n)
+            writeStatus(id, 'SENT', 0, 'TIME')
+        elseif cmd == 'SPEED' then
+            assert(n and n >= 25 and n <= 400, 'Speed must be 25-400%')
+            local base = tod:GetTimeScale()
+            local file = root .. 'time-base.txt'
+            -- remember the game's own scale once, so percentages are always of the original speed
+            local saved = tonumber(readLine(file, 32) or '')
+            if not saved or saved <= 0 then saved = base; writeLine(file, tostring(base)) end
+            tod:SetTimeScale(saved * n / 100)
+            writeStatus(id, 'SENT', 0, 'TIME')
+        else error('Unknown command') end
+    end)
+    if not ok then writeStatus(id or '-', 'ERROR', 0, err) end
+    busy = false
+end
+local function runTime()
+    if busy then return end
+    busy = true
+    local ok, err = pcall(function() ExecuteInGameThread(function()
+        local success, why = pcall(processTime)
+        if not success then writeStatus('-', 'ERROR', 0, why); busy = false end
+    end) end)
+    if not ok then busy = false; writeStatus('-', 'ERROR', 0, err) end
+end
 -- F11 still works (and also checks single-world readiness without a request).
 RegisterKeyBind(Key.F11, run)
 -- Automatic pickup: a file check every second; game work happens only when a request file exists.
@@ -256,7 +302,10 @@ end
 if type(LoopAsync) == 'function' then
     LoopAsync(1000, function()
         if pending() then pcall(run)
-        elseif not busy then local f = io.open(teleport, 'r'); if f then f:close(); pcall(runTeleport) end end
+        elseif not busy then
+            local f = io.open(teleport, 'r'); if f then f:close(); pcall(runTeleport)
+            else local t = io.open(timeReq, 'r'); if t then t:close(); pcall(runTime) end end
+        end
         return false
     end)
 end
