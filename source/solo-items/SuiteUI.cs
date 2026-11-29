@@ -58,8 +58,8 @@ public partial class ItemTool {
             case 4:SettingRow("가방에 들 수 있는 무게","Weight",100,500,new[]{100,200,500},new[]{"기본","2배","5배"},112);break;
             case 5:SettingRow("도구 · 무기 · 방어구 최대 내구도","Durability",100,500,new[]{100,200,500},new[]{"기본","2배","5배"},112);break;
             case 6:SettingRow("달리기 속도","Speed",100,200,new[]{100,150,200},new[]{"기본","1.5배","2배"},112);break;
-            case 8:SettingRow("임신 기간 (원래 시간의 %)","Gestation",1,100,new[]{100,10,1},new[]{"기본","10분의 1","최소 1%"},66);SettingRow("출산 후 다시 임신까지 대기 (원래 시간의 %)","Recovery",1,100,new[]{100,10,1},new[]{"기본","10분의 1","최소 1%"},150);SettingRow("새끼가 자라는 시간 (원래 시간의 %)","Growth",1,100,new[]{100,10,1},new[]{"기본","10분의 1","최소 1%"},234);SettingRow("유전 능력치 합계 상한","Genetics",60,120,new[]{60,90,120},new[]{"기본 60","90","120"},318);
-                PanelLabel("길들인 동물만 · 게임 재실행 후 적용 · 출산 후 대기는 Homestead DLC 필요 · 유전 상한은 새 새끼부터",26,396,910,18,9,false).ForeColor=muted;break;
+            case 8:SettingRow("임신 기간 (원래 시간의 %)","Gestation",1,100,new[]{100,10,1},new[]{"기본","10분의 1","최소 1%"},66);RestRow(150);SettingRow("새끼가 자라는 시간 (원래 시간의 %)","Growth",1,100,new[]{100,10,1},new[]{"기본","10분의 1","최소 1%"},234);SettingRow("유전 능력치 합계 상한","Genetics",60,120,new[]{60,90,120},new[]{"기본 60","90","120"},318);
+                PanelLabel("슬라이더는 ‘설정 적용’ 후 게임 재실행 때 적용 · 휴식 버튼은 바로 적용 · 유전 상한은 새 새끼부터",26,394,910,18,9,false).ForeColor=muted;break;
             case 7:SettingRow("재능 포인트 더하기 · 빼기","Talent",TuneValues.MinTalent,TuneValues.MaxTalent,new[]{-10,0,30},new[]{"-10","기본","+30"},105);SoloRow(222);
                 PanelLabel("재능 포인트는 -30 ~ +60. 줄이기 전에는 게임에서 재능을 먼저 초기화하세요.\n솔로 포인트는 숫자를 고를 수 없고, 레벨당 재능 포인트와 같은 속도로 쌓이게만 바꿀 수 있습니다.",26,318,910,56,11,false).ForeColor=muted;break;
         }
@@ -70,6 +70,11 @@ public partial class ItemTool {
         PanelButton("모두 기본값",26,418,155,()=>{tuning=new TuneValues();dirty=true;ShowTab(activeTab);message.Text="기본값을 선택했습니다. ‘설정 적용’을 누르면 복원됩니다.";});
         PanelButton("설정 적용",730,413,224,async()=>await ApplyTuning(),true).Height=44;
         PanelLabel("싱글 전용 · 멀티플레이 전에는 모두 기본값으로 복원",202,427,510,26,9,false).ForeColor=muted;LayoutNewPanel();
+    }
+    void RestRow(int y){
+        PanelLabel("출산·교배 후 휴식",26,y,520,30,12,true);
+        PanelLabel("게임을 켠 채로 · 내 캐릭터 100m 안 · 싱글 전용",26,y+36,520,26,10,false).ForeColor=muted;
+        var b=PanelButton("휴식 바로 끝내기",575,y+30,376,()=>{SendTime(TimeRequest("REST",0));message.Text="근처 동물 휴식을 끝내는 중…";});b.Height=44;b.Font=Ui(11,true);
     }
     void SoloRow(int y){
         PanelLabel("솔로 포인트",26,y,600,30,12,true);

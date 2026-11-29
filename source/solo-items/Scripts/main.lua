@@ -170,6 +170,7 @@ local function run()
 end
 -- Teleport (single-player tool only): id|time|HERE  /  id|time|GO|world|x|y|z  /  id|time|BACK
 local MAP_LIMIT = 700000
+local REST_RANGE = 10000 -- 100 m
 local function worldOf(player)
     local name = player:GetFullName() or ''
     return name:match('(Terrain_%d+)') or name:match('/Game/Maps/([%w_]+)') or '?'
@@ -259,6 +260,34 @@ local function processTime()
         assert(pc and pc:IsValid() and player and player:IsValid(), 'Enter a single-player world first')
         local mode = soloMode(pc, player)
         assert(mode == 'SINGLE' or mode == 'HOST', 'Single-player host required')
+        if cmd == 'REST' then
+            -- End the after-birth / after-mating rest (Animal_Resting) of animals near the player.
+            -- Its length is fixed inside the game, so it is shortened to 1 s and left to expire normally.
+            assert(type(FindAllOf) == 'function', 'Search unavailable')
+            local me = player:K2_GetActorLocation()
+            assert(me and me.X, 'Position unavailable')
+            local seen, done = 0, 0
+            for _, c in ipairs(FindAllOf('ModifierStateComponent') or {}) do
+                local okRow, row = pcall(function() return c:IsValid() and c.DataRowHandleNew.RowName:ToString() end)
+                if okRow and row == 'Animal_Resting' then
+                    local owner = c:GetOwner()
+                    local at = owner and owner:IsValid() and owner:K2_GetActorLocation()
+                    if at and at.X then
+                        local dx, dy, dz = (at.X - me.X) * 1.0, (at.Y - me.Y) * 1.0, (at.Z - me.Z) * 1.0
+                        if dx * dx + dy * dy + dz * dz <= REST_RANGE * REST_RANGE then
+                            seen = seen + 1
+                            pcall(function() c:SetModifierLifeTime(1.0) end)
+                            if not (type(c.RemainingTime) == 'number' and c.RemainingTime <= 2) then pcall(function() c.RemainingTime = 1.0 end) end
+                            if type(c.RemainingTime) == 'number' and c.RemainingTime <= 2 then done = done + 1 end
+                        end
+                    end
+                end
+            end
+            assert(seen > 0, 'No resting animal within 100 m')
+            assert(done > 0, 'The game did not accept the change')
+            writeStatus(id, 'SENT', done, 'REST')
+            return
+        end
         local tod = FindFirstOf('TimeOfDaySubsystem')
         assert(tod and tod:IsValid(), 'Game clock not found')
         local n = tonumber(value)

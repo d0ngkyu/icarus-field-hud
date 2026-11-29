@@ -8,7 +8,8 @@ public partial class ItemTool {
     public static string TimeRequest(string cmd,int value){
         if(cmd=="HOUR"&&(value<0||value>23))throw new Exception("시각은 0~23시입니다.");
         if(cmd=="SPEED"&&(value<25||value>400))throw new Exception("속도는 25~400%입니다.");
-        if(cmd!="HOUR"&&cmd!="SPEED")throw new Exception("알 수 없는 요청입니다.");
+        if(cmd=="REST"&&value!=0)throw new Exception("잘못된 요청입니다.");
+        if(cmd!="HOUR"&&cmd!="SPEED"&&cmd!="REST")throw new Exception("알 수 없는 요청입니다.");
         return Guid.NewGuid().ToString("N")+"|"+DateTimeOffset.UtcNow.ToUnixTimeSeconds()+"|"+cmd+"|"+value;
     }
     void SendTime(string request){
@@ -35,6 +36,7 @@ public partial class ItemTool {
     static void TimeTest(){
         if(!System.Text.RegularExpressions.Regex.IsMatch(TimeRequest("HOUR",6),@"^[a-f0-9]{32}\|\d+\|HOUR\|6$"))throw new Exception("Time request");
         if(!TimeRequest("SPEED",200).EndsWith("|SPEED|200"))throw new Exception("Speed request");
-        foreach(var bad in new[]{Tuple.Create("HOUR",24),Tuple.Create("SPEED",10),Tuple.Create("X",1)}){bool x=false;try{TimeRequest(bad.Item1,bad.Item2);}catch{x=true;}if(!x)throw new Exception("Time range");}
+        if(!TimeRequest("REST",0).EndsWith("|REST|0"))throw new Exception("Rest request");
+        foreach(var bad in new[]{Tuple.Create("HOUR",24),Tuple.Create("SPEED",10),Tuple.Create("X",1),Tuple.Create("REST",1)}){bool x=false;try{TimeRequest(bad.Item1,bad.Item2);}catch{x=true;}if(!x)throw new Exception("Time range");}
     }
 }

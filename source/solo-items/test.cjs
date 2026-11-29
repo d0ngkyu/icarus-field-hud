@@ -129,3 +129,15 @@ test('game time: set hour; speed only on a loaded, unchanged world after 5 s; si
   run(tod+setup+`files['time.txt']='${id}|1000|${req}';autoLoop();assert(hourSet==nil and scale==nil and files['status.txt']:find('|ERROR|',1,true))`);
  run(tod+`files['time.txt']='${id}|900|HOUR|6';autoLoop();assert(hourSet==nil)`);
 });
+
+const rest=`function comp(row,x,rem) local c={RemainingTime=rem,DataRowHandleNew={RowName={ToString=function() return row end}}};c.IsValid=function() return true end;c.GetOwner=function() return {IsValid=function() return true end,K2_GetActorLocation=function() return {X=x,Y=0,Z=0} end} end;c.SetModifierLifeTime=function(self,v) self.RemainingTime=v end;return c end
+ PC.K2_GetActorLocation=function() return {X=0,Y=0,Z=0} end
+ near=comp('Animal_Resting',500.0,600);far=comp('Animal_Resting',50000.0,600);other=comp('Animal_Fertilized',100.0,600)
+ FindAllOf=function(n) assert(n=='ModifierStateComponent');return {near,far,other} end;`;
+test('animal rest: ends nearby Animal_Resting only, single player only',()=>{
+ run(rest+`files['time.txt']='${id}|1000|REST|0';autoLoop();assert(near.RemainingTime==1 and far.RemainingTime==600 and other.RemainingTime==600, tostring(files['status.txt'])..' '..tostring(near.RemainingTime)..' '..tostring(far.RemainingTime)..' '..tostring(other.RemainingTime))
+  assert(files['status.txt']:find('|SENT|1|REST',1,true) and not files['time.txt'] and calls==0)`);
+ run(rest+`near=comp('Animal_Resting',50000.0,600);FindAllOf=function() return {near} end;files['time.txt']='${id}|1000|REST|0';autoLoop();assert(near.RemainingTime==600 and files['status.txt']:find('|ERROR|',1,true))`);
+ run(rest+`standalone=false;authority=true;players=2;files['time.txt']='${id}|1000|REST|0';autoLoop();assert(near.RemainingTime==600 and files['status.txt']:find('|ERROR|',1,true))`);
+ run(rest+`near.SetModifierLifeTime=function() end;files['time.txt']='${id}|1000|REST|0';autoLoop();assert(near.RemainingTime==1,'falls back to RemainingTime')`);
+});

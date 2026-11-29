@@ -19,10 +19,10 @@ public sealed class TuneValues {
     public int Solo=0;
     // cap on the sum of a bred animal's genetic values (game default 60)
     public int Genetics=60;
-    // tamed animals: percent of the game's wait after giving birth before they can be bred again; 100 = unchanged
+    // no effect since 0.5.3 (kept so older settings files still load)
     public int Recovery=100;
     public const int MaxTalent=60, MinTalent=-30;
-    public bool IsDefault {get{return Health==100&&Stamina==100&&Oxygen==100&&Food==100&&Water==100&&Weight==100&&Durability==100&&Speed==100&&Talent==0&&Gestation==100&&Growth==100&&Solo==0&&Genetics==60&&Recovery==100;}}
+    public bool IsDefault {get{return Health==100&&Stamina==100&&Oxygen==100&&Food==100&&Water==100&&Weight==100&&Durability==100&&Speed==100&&Talent==0&&Gestation==100&&Growth==100&&Solo==0&&Genetics==60;}}
     public void Validate(){
         if(Recovery<1||Recovery>100||Health<100||Health>1000||Solo<0||Solo>1||Genetics<60||Genetics>120||Gestation<1||Gestation>100||Growth<1||Growth>100||Weight<100||Weight>500||Durability<100||Durability>500||Speed<100||Speed>200||Talent<MinTalent||Talent>MaxTalent||new[]{Stamina,Oxygen,Food,Water}.Any(x=>x<0||x>100)) throw new Exception("설정 범위를 확인해 주세요.");
     }
@@ -84,14 +84,10 @@ public static class Tuner {
         Scale(values,"(Value=\"BaseOxygenConsumedPerStaminaUsed_+%\")",v.Oxygen,false);
         Scale(values,"(Value=\"BaseFoodConsumedPerStaminaUsed_+%\")",v.Food,false);
         Scale(values,"(Value=\"BaseWaterConsumedPerStaminaUsed_+%\")",v.Water,false);
-        if(v.Recovery!=100){
-            // the game has no wait-time field; owned tames get the player's BaseTamedCreatureFertilizationRecoverySpeed_+% (D_TamedCreatureModifiers.Recovery_Speed).
-            // Animal_Resting lists FertilizationRecoverySpeed_+% as a ModifierLifetimeAffector, which LENGTHENS the rest for positive values
-            // (seen in game with +9900%), so a shorter wait needs a negative value: lifetime x (1+bonus/100).
-            string key="(Value=\"BaseTamedCreatureFertilizationRecoverySpeed_+%\")";int bonus=v.Recovery-100;
-            values[key]=(values.ContainsKey(key)?Convert.ToInt32(values[key]):0)+bonus;
-        }
-        if(v.Recovery!=100||v.Health!=100||v.Weight!=100||v.Speed!=100||v.Oxygen!=100||v.Food!=100||v.Water!=100)result[Stats]=Json().Serialize(s);
+        // Recovery (post-birth wait) is kept only so old settings files load: the rest length is fixed inside the game.
+        // A positive FertilizationRecoverySpeed lengthened it (Animal_Resting lifetime affector) and a negative one did nothing,
+        // so the tool ends the rest live instead (animal tab button, REST request).
+        if(v.Health!=100||v.Weight!=100||v.Speed!=100||v.Oxygen!=100||v.Food!=100||v.Water!=100)result[Stats]=Json().Serialize(s);
         if(v.Stamina!=100){
             var a=Obj(Json().DeserializeObject(actions));int changed=0;
             foreach(var r in Rows(a)){if(((string)r["Name"]).StartsWith("Mount_"))continue;foreach(var key in new[]{"BeginActionCost","EndActionCost","PerSecondCost"})if(r.ContainsKey(key)){r[key]=Convert.ToDecimal(r[key])*v.Stamina/100m;changed++;}}

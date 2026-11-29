@@ -188,6 +188,7 @@ public partial class ItemTool : Form {
             var p=File.ReadAllText(Path.Combine(ModPath(game.Text),"status.txt"),Utf8).Split('|');
             if(p.Length<4 || p[0]!=lastId) return;
             if(p[1]=="WAIT"&&p[3]=="TIME") {message.Text="월드 확인 중… 5초 뒤 속도가 바뀝니다.";return;}
+            if(p[1]=="SENT"&&p[3]=="REST") {message.Text="근처 동물 "+p[2]+"마리의 휴식을 끝냈습니다. 곧 다시 번식할 수 있어요.";lastId="";return;}
             if(p[1]=="SENT"&&p[3]=="TIME") {message.Text="게임 시간을 바꿨습니다.";lastId="";return;}
             if(p[1]=="ERROR"&&activeTab==10) {message.Text="바꾸지 못했습니다: "+p[3];lastId="";return;}
             if(p[1]=="SENT"&&(p[3]=="TELEPORT"||p[3]=="HERE")) {if(p[3]=="TELEPORT")message.Text="이동했습니다. 위험하면 ‘이동 전 위치로’를 누르세요.";lastId="";return;}
@@ -224,15 +225,9 @@ public partial class ItemTool : Form {
     }
     static void RecoveryTest(){
         string stats="{\"Rows\":[{\"Name\":\"Base_Stats\",\"StatsGranted\":{\"(Value=\\\"BaseMaximumHealth_+\\\")\":100,\"(Value=\\\"BaseWeightCapacity_+\\\")\":1,\"(Value=\\\"SprintMovementSpeedCoefficient_%\\\")\":1,\"(Value=\\\"BaseOxygenConsumptionPerHour_+\\\")\":1,\"(Value=\\\"BaseFoodConsumptionPerHour_+\\\")\":1,\"(Value=\\\"BaseWaterConsumptionPerHour_+\\\")\":1}}]}";
-        var r=Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues{Recovery=10});
-        if(r.Count!=1||!r[Tuner.Stats].Contains("BaseTamedCreatureFertilizationRecoverySpeed_+%\\\")\":-90"))throw new Exception("Recovery 10%: "+(r.Count>0?r[Tuner.Stats]:""));
-        r=Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues{Recovery=50});
-        if(!r[Tuner.Stats].Contains("BaseMaximumHealth_+\\\")\":100")||!r[Tuner.Stats].Contains("RecoverySpeed_+%\\\")\":-50"))throw new Exception("Recovery 50%");
-        r=Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues{Recovery=1});
-        if(!r[Tuner.Stats].Contains("RecoverySpeed_+%\\\")\":-99"))throw new Exception("Recovery 1%");
-        if(Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues()).Count!=0)throw new Exception("Recovery default");
-        foreach(int n in new[]{0,101}){bool bad=false;try{new TuneValues{Recovery=n}.Validate();}catch{bad=true;}if(!bad)throw new Exception("Recovery range");}
-        if(Tuner.Json().Deserialize<TuneValues>("{\"Health\":200}").Recovery!=100)throw new Exception("Old settings recovery");
+        if(Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues{Recovery=1}).Count!=0)throw new Exception("Recovery must not change data");
+        if(!new TuneValues{Recovery=1}.IsDefault)throw new Exception("Recovery is not a setting");
+        if(Tuner.Json().Deserialize<TuneValues>("{\"Recovery\":1}").Recovery!=1)throw new Exception("Old settings recovery");
     }
     static void GeneticsTest(){
         string keys="";foreach(var k in new[]{"BaseMaximumHealth_+","BaseWeightCapacity_+","SprintMovementSpeedCoefficient_%","BaseOxygenConsumptionPerHour_+","BaseFoodConsumptionPerHour_+","BaseWaterConsumptionPerHour_+"})keys+=(keys==""?"":",")+"\"(Value=\\\""+k+"\\\")\":100";
