@@ -187,6 +187,7 @@ public partial class ItemTool : Form {
         try {
             var p=File.ReadAllText(Path.Combine(ModPath(game.Text),"status.txt"),Utf8).Split('|');
             if(p.Length<4 || p[0]!=lastId) return;
+            if(p[1]=="WAIT"&&p[3]=="TIME") {message.Text="월드 확인 중… 5초 뒤 속도가 바뀝니다.";return;}
             if(p[1]=="SENT"&&p[3]=="TIME") {message.Text="게임 시간을 바꿨습니다.";lastId="";return;}
             if(p[1]=="ERROR"&&activeTab==10) {message.Text="바꾸지 못했습니다: "+p[3];lastId="";return;}
             if(p[1]=="SENT"&&(p[3]=="TELEPORT"||p[3]=="HERE")) {if(p[3]=="TELEPORT")message.Text="이동했습니다. 위험하면 ‘이동 전 위치로’를 누르세요.";lastId="";return;}

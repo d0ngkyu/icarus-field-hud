@@ -245,7 +245,7 @@ local function runTeleport()
     end) end)
     if not ok then busy = false; writeStatus('-', 'ERROR', 0, err) end
 end
--- Game time (single-player tool only): id|time|HOUR|0-23. SPEED is refused: SetTimeScale crashed the game.
+-- Game time (single-player tool only): id|time|HOUR|0-23  /  id|time|SPEED|percent(25-400), loaded world only
 local function processTime()
     local text = readLine(timeReq, 256)
     os.remove(timeReq)
@@ -267,8 +267,32 @@ local function processTime()
             tod:SetTimeOfDayHour(n)
             writeStatus(id, 'SENT', 0, 'TIME')
         elseif cmd == 'SPEED' then
-            -- SetTimeScale crashed the game (UTimeOfDaySubsystem::CalcSecondsPerGameDay, null curve). Never call it.
-            error('Time speed is disabled (it crashed the game)')
+            assert(n and n >= 25 and n <= 400, 'Speed must be 25-400%')
+            -- SetTimeScale crashed once when it ran while a world was loading (null time curve).
+            -- So: only on a world that is fully up, and only after it is still the same world 5 s later.
+            assert(type(ExecuteWithDelay) == 'function', 'Delayed processing unavailable')
+            local hour = tod:GetTimeOfDayHour()
+            local base = tod:GetTimeScale()
+            assert(type(hour) == 'number' and type(base) == 'number' and base > 0, 'World is still loading; try again in a moment')
+            local who, clock = player:GetAddress(), tod:GetAddress()
+            writeStatus(id, 'WAIT', 0, 'TIME')
+            ExecuteWithDelay(5000, function() ExecuteInGameThread(function()
+                local ok2, err2 = pcall(function()
+                    local p2, c2 = H.GetPlayer(), H.GetPlayerController()
+                    assert(p2 and p2:IsValid() and p2:GetAddress() == who, 'World changed; try again')
+                    local m2 = soloMode(c2, p2); assert(m2 == 'SINGLE' or m2 == 'HOST', 'Single-player host required')
+                    local t2 = FindFirstOf('TimeOfDaySubsystem')
+                    assert(t2 and t2:IsValid() and t2:GetAddress() == clock, 'World changed; try again')
+                    local b2 = t2:GetTimeScale(); assert(type(b2) == 'number' and b2 > 0, 'World is still loading; try again in a moment')
+                    local file = root .. 'time-base.txt'
+                    -- remember the game's own scale once, so percentages are always of the original speed
+                    local saved = tonumber(readLine(file, 32) or '')
+                    if not saved or saved <= 0 then saved = b2; writeLine(file, tostring(b2)) end
+                    t2:SetTimeScale(saved * n / 100)
+                    writeStatus(id, 'SENT', 0, 'TIME')
+                end)
+                if not ok2 then writeStatus(id, 'ERROR', 0, err2) end
+            end) end)
         else error('Unknown command') end
     end)
     if not ok then writeStatus(id or '-', 'ERROR', 0, err) end

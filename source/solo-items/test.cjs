@@ -28,7 +28,7 @@ function run(tail){
  Key={F11=122}
  RegisterKeyBind=function(k,f) key=f end
  ExecuteInGameThread=function(f) f() end
- ExecuteWithDelay=function(ms,f) assert(ms==100);table.insert(queue,f) end
+ ExecuteWithDelay=function(ms,f) assert(ms==100 or ms==5000);table.insert(queue,f) end
  pump=function() local f=table.remove(queue,1);if f then f() end end
  drain=function() while #queue>0 do pump() end end
  print=function() end
@@ -117,11 +117,14 @@ test('teleport falls back when TeleportTo refuses the spot',()=>{
   files['teleport.txt']='${id}|1000|GO|Terrain_016|-5000|7000|100';autoLoop();assert(files['status.txt']:find('|ERROR|',1,true) and pos.X==1000)`);
 });
 
-const tod=`hourSet=nil;scale=nil;TOD={IsValid=function() return true end,SetTimeOfDayHour=function(self,h) hourSet=h end,GetTimeScale=function() return scale or 24 end,SetTimeScale=function(self,v) scale=v end};local oldFind=FindFirstOf;FindFirstOf=function(n) if n=='TimeOfDaySubsystem' then return TOD end return oldFind(n) end;`;
-test('game time: set hour; speed is refused without calling SetTimeScale; single player only',()=>{
+const tod=`hourSet=nil;scale=nil;TOD={IsValid=function() return true end,GetAddress=function() return 7 end,GetTimeOfDayHour=function() return 10 end,SetTimeOfDayHour=function(self,h) hourSet=h end,GetTimeScale=function() return scale or 24 end,SetTimeScale=function(self,v) scale=v end};local oldFind=FindFirstOf;FindFirstOf=function(n) if n=='TimeOfDaySubsystem' then return TOD end return oldFind(n) end;`;
+test('game time: set hour; speed only on a loaded, unchanged world after 5 s; single player only',()=>{
  run(tod+`files['time.txt']='${id}|1000|HOUR|6';autoLoop();assert(hourSet==6 and files['status.txt']:find('|SENT|0|TIME',1,true) and not files['time.txt'])
-  files['time.txt']='${id}|1000|SPEED|50';autoLoop();assert(scale==nil and files['status.txt']:find('|ERROR|',1,true),'SetTimeScale must never be called')
+  files['time.txt']='${id}|1000|SPEED|50';autoLoop();assert(scale==nil,'not immediately');drain();assert(scale==12)
+  files['time.txt']='${id}|1000|SPEED|200';autoLoop();drain();assert(scale==48,'percent of original')
   assert(calls==0)`);
+ run(tod+`TOD.GetTimeScale=function() return 0 end;files['time.txt']='${id}|1000|SPEED|50';autoLoop();drain();assert(scale==nil and files['status.txt']:find('|ERROR|',1,true),'loading world refused')`);
+ run(tod+`files['time.txt']='${id}|1000|SPEED|50';autoLoop();local p=PC;TOD.GetAddress=function() return 999 end;drain();assert(scale==nil and files['status.txt']:find('|ERROR|',1,true),'world changed during the wait')`);
  for(const [setup,req] of [['','HOUR|24'],['','SPEED|10'],['','SPEED|500'],['standalone=false;authority=true;players=2;','HOUR|6']])
   run(tod+setup+`files['time.txt']='${id}|1000|${req}';autoLoop();assert(hourSet==nil and scale==nil and files['status.txt']:find('|ERROR|',1,true))`);
  run(tod+`files['time.txt']='${id}|900|HOUR|6';autoLoop();assert(hourSet==nil)`);
