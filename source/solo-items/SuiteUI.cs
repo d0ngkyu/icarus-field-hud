@@ -14,7 +14,7 @@ public partial class ItemTool {
     readonly Timer updateTimer=new Timer();
     TuneValues tuning=new TuneValues();
     SuiteConfig config=new SuiteConfig();
-    int activeTab=0;bool dirty=false,working=false,checking=false;string stagedUpdate=null;
+    int activeTab=0,animalPage=0;bool dirty=false,working=false,checking=false;string stagedUpdate=null;
     Label updateStatus=new Label();
     string configPath=Path.Combine(Tuner.StateDir,"settings.json");
     void SaveConfig(){config.Game=game.Text;Tuner.Atomic(configPath,Tuner.Json().Serialize(config));}
@@ -46,7 +46,8 @@ public partial class ItemTool {
         for(int i=0;i<tabs.Count;i++){tabs[i].BackColor=i==index?gold:Color.FromArgb(34,44,55);tabs[i].ForeColor=i==index?Color.FromArgb(25,29,32):ForeColor;}
         UpdateDesign();tuningPanel.Visible=index!=0;if(index==0)return;ClearPanel();
         string[] titles={"","얼마나 튼튼하게 할까요?","스태미나를 얼마나 쓸까요?","산소 · 배고픔 · 목마름","얼마나 많이 들고 갈까요?","장비를 얼마나 오래 쓸까요?","얼마나 빠르게 달릴까요?","재능 포인트를 더 받을까요?","동물 번식을 얼마나 빠르게?","어디로 갈까요?","게임 시간을 바꿀까요?","앱 설정"};
-        PanelLabel(index==11?"자동 업데이트":index==10?"게임 시간":index==9?"텔레포트":"내 플레이에 맞게 고르세요",26,22,900,39,18,true);
+        PanelLabel(index==11?"자동 업데이트":index==10?"게임 시간":index==9?"텔레포트":"내 플레이에 맞게 고르세요",26,22,index==8?560:900,39,18,true);
+        if(index==8)for(int i=0;i<2;i++){int pg=i;var b=PanelButton(i==0?"번식":"능력치",600+i*178,20,170,()=>{animalPage=pg;ShowTab(8);});b.Height=40;b.Font=Ui(11,true);bool on=animalPage==i;b.BackColor=on?Color.FromArgb(61,52,39):Color.FromArgb(34,44,55);b.ForeColor=on?gold:ForeColor;b.FlatAppearance.BorderSize=on?1:0;b.FlatAppearance.BorderColor=gold;}
         if(index==11){ShowAppSettings();LayoutNewPanel();return;}
         if(index==10){ShowGameTime();LayoutNewPanel();return;}
         if(index==9){ShowTeleport();LayoutNewPanel();return;}
@@ -58,8 +59,17 @@ public partial class ItemTool {
             case 4:SettingRow("가방에 들 수 있는 무게","Weight",100,500,new[]{100,200,500},new[]{"기본","2배","5배"},112);break;
             case 5:SettingRow("도구 · 무기 · 방어구 최대 내구도","Durability",100,500,new[]{100,200,500},new[]{"기본","2배","5배"},112);break;
             case 6:SettingRow("달리기 속도","Speed",100,200,new[]{100,150,200},new[]{"기본","1.5배","2배"},112);break;
-            case 8:SettingRow("임신 기간 (원래 시간의 %)","Gestation",1,100,new[]{100,10,1},new[]{"기본","10분의 1","최소 1%"},66);RestRow(150);SettingRow("새끼가 자라는 시간 (원래 시간의 %)","Growth",1,100,new[]{100,10,1},new[]{"기본","10분의 1","최소 1%"},234);SettingRow("유전 능력치 합계 상한","Genetics",60,120,new[]{60,90,120},new[]{"기본 60","90","120"},318);
-                PanelLabel("슬라이더는 ‘설정 적용’ 후 게임 재실행 때 적용 · 휴식 버튼은 바로 적용 · 유전 상한은 새 새끼부터",26,394,910,18,9,false).ForeColor=muted;break;
+            case 8:if(animalPage==1){
+                PresetRow("체력","TameHealth",new[]{0,50,100,300},new[]{"기본","+50%","2배","4배"},66);
+                PresetRow("스태미나","TameStamina",new[]{0,50,100,300},new[]{"기본","+50%","2배","4배"},112);
+                PresetRow("공격력","TameDamage",new[]{0,50,100,200},new[]{"기본","+50%","2배","3배"},158);
+                PresetRow("물리 피해 줄이기","TameArmor",new[]{0,10,25,50},new[]{"기본","10%","25%","50%"},204);
+                PresetRow("이동 속도","TameSpeed",new[]{0,10,25,50},new[]{"기본","+10%","+25%","+50%"},250);
+                PresetRow("들 수 있는 무게","TameWeight",new[]{0,50,100,300},new[]{"기본","+50%","2배","4배"},296);
+                PresetRow("배고픔·목마름","TameHunger",new[]{0,-25,-50,-90},new[]{"기본","-25%","절반","-90%"},342);
+                PanelLabel("내 길들인 동물 전체 · ‘설정 적용’ 후 게임 재실행 때 적용 · 이미 가진 동물에도 적용",26,394,910,18,9,false).ForeColor=muted;break;}
+SettingRow("임신 기간 (원래 시간의 %)","Gestation",1,100,new[]{100,10,1},new[]{"기본","10분의 1","최소 1%"},66);RestRow(148);SettingRow("새끼가 자라는 시간 (원래 시간의 %)","Growth",1,100,new[]{100,10,1},new[]{"기본","10분의 1","최소 1%"},228);SettingRow("유전 능력치 합계 상한","Genetics",60,120,new[]{60,90,120},new[]{"기본 60","90","120"},312);
+                PanelLabel("슬라이더는 ‘설정 적용’ 후 게임 재실행 때 적용 · 휴식 버튼은 바로 적용 · 유전 상한은 새 새끼부터",26,392,910,18,9,false).ForeColor=muted;break;
             case 7:SettingRow("재능 포인트 더하기 · 빼기","Talent",TuneValues.MinTalent,TuneValues.MaxTalent,new[]{-10,0,30},new[]{"-10","기본","+30"},105);SoloRow(222);
                 PanelLabel("재능 포인트는 -30 ~ +60. 줄이기 전에는 게임에서 재능을 먼저 초기화하세요.\n솔로 포인트는 숫자를 고를 수 없고, 레벨당 재능 포인트와 같은 속도로 쌓이게만 바꿀 수 있습니다.",26,318,910,56,11,false).ForeColor=muted;break;
         }
@@ -75,6 +85,14 @@ public partial class ItemTool {
         PanelLabel("출산·교배 후 휴식",26,y,520,30,12,true);
         PanelLabel("게임을 켠 채로 · 내 캐릭터 100m 안 · 싱글 전용",26,y+36,520,26,10,false).ForeColor=muted;
         var b=PanelButton("휴식 바로 끝내기",575,y+30,376,()=>{SendTime(TimeRequest("REST",0));message.Text="근처 동물 휴식을 끝내는 중…";});b.Height=44;b.Font=Ui(11,true);
+    }
+    void PresetRow(string text,string key,int[] presets,string[] labels,int y){
+        var field=typeof(TuneValues).GetField(key);
+        PanelLabel(text,26,y+8,330,30,12,true);
+        var choices=new List<Button>();
+        Action show=()=>{int now=(int)field.GetValue(tuning);for(int j=0;j<choices.Count;j++){bool chosen=now==presets[j];choices[j].BackColor=chosen?Color.FromArgb(61,52,39):Color.FromArgb(34,44,55);choices[j].ForeColor=chosen?gold:ForeColor;choices[j].FlatAppearance.BorderSize=chosen?1:0;choices[j].FlatAppearance.BorderColor=gold;}};
+        for(int i=0;i<presets.Length;i++){int v=presets[i];var b=PanelButton(labels[i],370+i*146,y,138,()=>{field.SetValue(tuning,v);dirty=true;show();UpdateDesign();});b.Height=40;b.Font=Ui(11,true);b.AccessibleName=text+" "+labels[i];choices.Add(b);}
+        show();
     }
     void SoloRow(int y){
         PanelLabel("솔로 포인트",26,y,600,30,12,true);

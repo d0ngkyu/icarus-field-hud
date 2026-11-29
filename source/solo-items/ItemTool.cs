@@ -206,7 +206,7 @@ public partial class ItemTool : Form {
         foreach(int n in new[]{0,1001}) {bool rejected=false;try{Request("Fiber",n);}catch{rejected=true;}if(!rejected)throw new Exception("Range failed");}
         if(!Request("Fiber",1000).EndsWith("|Fiber|1000"))throw new Exception("Maximum quantity failed");
         bool invalid=false;try{Request("../bad",1);}catch{invalid=true;}if(!invalid)throw new Exception("ID failed");
-        TalentTest();AnimalTest();RecoveryTest();TeleportTest();SoloTest();GeneticsTest();TimeTest();
+        TalentTest();AnimalTest();RecoveryTest();TameStatTest();TeleportTest();SoloTest();GeneticsTest();TimeTest();
         File.WriteAllText(Path.Combine(Base,"self-test.txt"),"PASS: catalog, request protocol, quantity limits, invalid identifier, talent bonus row, animal times, health 10x, teleport requests, solo curve, genetics cap, game time",Utf8);
     }
     static void TalentTest(){
@@ -228,6 +228,16 @@ public partial class ItemTool : Form {
         if(Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues{Recovery=1}).Count!=0)throw new Exception("Recovery must not change data");
         if(!new TuneValues{Recovery=1}.IsDefault)throw new Exception("Recovery is not a setting");
         if(Tuner.Json().Deserialize<TuneValues>("{\"Recovery\":1}").Recovery!=1)throw new Exception("Old settings recovery");
+    }
+    static void TameStatTest(){
+        string stats="{\"Rows\":[{\"Name\":\"Base_Stats\",\"StatsGranted\":{\"(Value=\\\"BaseMaximumHealth_+\\\")\":100,\"(Value=\\\"BaseWeightCapacity_+\\\")\":1,\"(Value=\\\"SprintMovementSpeedCoefficient_%\\\")\":1,\"(Value=\\\"BaseOxygenConsumptionPerHour_+\\\")\":1,\"(Value=\\\"BaseFoodConsumptionPerHour_+\\\")\":1,\"(Value=\\\"BaseWaterConsumptionPerHour_+\\\")\":1,\"(Value=\\\"BaseTamedCreatureMeleeDamage_+%\\\")\":5}}]}";
+        var r=Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues{TameHealth=300,TameDamage=100,TameArmor=50,TameHunger=-90});
+        var g=(Dictionary<string,object>)((System.Collections.IEnumerable)((Dictionary<string,object>)Tuner.Json().DeserializeObject(r[Tuner.Stats]))["Rows"]).Cast<Dictionary<string,object>>().First()["StatsGranted"];
+        Func<string,int> at=k=>g.ContainsKey("(Value=\""+k+"\")")?Convert.ToInt32(g["(Value=\""+k+"\")"]):int.MinValue;
+        if(r.Count!=1||at("BaseTamedCreatureMaximumHealth_+%")!=300||at("BaseTamedCreatureMeleeDamage_+%")!=105||at("BaseTamedCreaturePhysicalResistance_%")!=50||at("BaseTamedCreatureFoodConsumption_+%")!=-90||at("BaseTamedCreatureWaterConsumption_+%")!=-90||at("BaseTamedCreatureMaximumStamina_+%")!=int.MinValue||at("BaseMaximumHealth_+")!=100)throw new Exception("Tame stats");
+        if(new TuneValues{TameSpeed=10}.IsDefault)throw new Exception("Tame default");
+        foreach(var bad in new[]{new TuneValues{TameHealth=301},new TuneValues{TameArmor=51},new TuneValues{TameHunger=1},new TuneValues{TameHunger=-91},new TuneValues{TameSpeed=-1}}){bool x=false;try{bad.Validate();}catch{x=true;}if(!x)throw new Exception("Tame range");}
+        if(Tuner.Json().Deserialize<TuneValues>("{\"Health\":200}").TameHealth!=0)throw new Exception("Old settings tame");
     }
     static void GeneticsTest(){
         string keys="";foreach(var k in new[]{"BaseMaximumHealth_+","BaseWeightCapacity_+","SprintMovementSpeedCoefficient_%","BaseOxygenConsumptionPerHour_+","BaseFoodConsumptionPerHour_+","BaseWaterConsumptionPerHour_+"})keys+=(keys==""?"":",")+"\"(Value=\\\""+k+"\\\")\":100";

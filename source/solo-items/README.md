@@ -1,4 +1,6 @@
-# 아이카루스 싱글 도구 0.5.3
+# 아이카루스 싱글 도구 0.5.4
+
+0.5.4: 동물 탭에 ‘능력치’ 페이지(번식/능력치 전환). 길들인 동물 체력·스태미나·공격력·물리 피해 감소·이동 속도·무게·배고픔/목마름. 캐릭터 Base_Stats에 BaseTamedCreature* 값을 더해 D_TamedCreatureModifiers로 전달(DLC 조건 없는 줄). 게임 재실행 후 적용.
 
 0.5.3: '출산 후 대기' 슬라이더 제거(휴식 길이는 게임 안 고정, -값은 무시됨). 대신 동물 탭 '휴식 바로 끝내기' 버튼: 게임 켠 채로, 싱글·호스트만, 내 캐릭터 100m 안 Animal_Resting의 남은 시간을 1초로(SetModifierLifeTime, 안 되면 RemainingTime). time.txt의 REST 요청 사용.
 

@@ -21,10 +21,12 @@ public sealed class TuneValues {
     public int Genetics=60;
     // no effect since 0.5.3 (kept so older settings files still load)
     public int Recovery=100;
+    // tamed animals' stats, percent added through the player's BaseTamedCreature* stats (0 = unchanged); Hunger is negative (less food/water)
+    public int TameHealth=0, TameStamina=0, TameDamage=0, TameArmor=0, TameSpeed=0, TameWeight=0, TameHunger=0;
     public const int MaxTalent=60, MinTalent=-30;
-    public bool IsDefault {get{return Health==100&&Stamina==100&&Oxygen==100&&Food==100&&Water==100&&Weight==100&&Durability==100&&Speed==100&&Talent==0&&Gestation==100&&Growth==100&&Solo==0&&Genetics==60;}}
+    public bool IsDefault {get{return Health==100&&Stamina==100&&Oxygen==100&&Food==100&&Water==100&&Weight==100&&Durability==100&&Speed==100&&Talent==0&&Gestation==100&&Growth==100&&Solo==0&&Genetics==60&&TameHealth==0&&TameStamina==0&&TameDamage==0&&TameArmor==0&&TameSpeed==0&&TameWeight==0&&TameHunger==0;}}
     public void Validate(){
-        if(Recovery<1||Recovery>100||Health<100||Health>1000||Solo<0||Solo>1||Genetics<60||Genetics>120||Gestation<1||Gestation>100||Growth<1||Growth>100||Weight<100||Weight>500||Durability<100||Durability>500||Speed<100||Speed>200||Talent<MinTalent||Talent>MaxTalent||new[]{Stamina,Oxygen,Food,Water}.Any(x=>x<0||x>100)) throw new Exception("설정 범위를 확인해 주세요.");
+        if(TameHealth<0||TameHealth>300||TameStamina<0||TameStamina>300||TameWeight<0||TameWeight>300||TameDamage<0||TameDamage>200||TameArmor<0||TameArmor>50||TameSpeed<0||TameSpeed>50||TameHunger<-90||TameHunger>0||Recovery<1||Recovery>100||Health<100||Health>1000||Solo<0||Solo>1||Genetics<60||Genetics>120||Gestation<1||Gestation>100||Growth<1||Growth>100||Weight<100||Weight>500||Durability<100||Durability>500||Speed<100||Speed>200||Talent<MinTalent||Talent>MaxTalent||new[]{Stamina,Oxygen,Food,Water}.Any(x=>x<0||x>100)) throw new Exception("설정 범위를 확인해 주세요.");
     }
 }
 public sealed class TuneRecord {
@@ -87,7 +89,12 @@ public static class Tuner {
         // Recovery (post-birth wait) is kept only so old settings files load: the rest length is fixed inside the game.
         // A positive FertilizationRecoverySpeed lengthened it (Animal_Resting lifetime affector) and a negative one did nothing,
         // so the tool ends the rest live instead (animal tab button, REST request).
-        if(v.Health!=100||v.Weight!=100||v.Speed!=100||v.Oxygen!=100||v.Food!=100||v.Water!=100)result[Stats]=Json().Serialize(s);
+        bool tame=false;
+        foreach(var pair in new[]{new KeyValuePair<string,int>("BaseTamedCreatureMaximumHealth_+%",v.TameHealth),new KeyValuePair<string,int>("BaseTamedCreatureMaximumStamina_+%",v.TameStamina),new KeyValuePair<string,int>("BaseTamedCreatureMeleeDamage_+%",v.TameDamage),new KeyValuePair<string,int>("BaseTamedCreaturePhysicalResistance_%",v.TameArmor),new KeyValuePair<string,int>("BaseTamedCreatureMovementSpeed_+%",v.TameSpeed),new KeyValuePair<string,int>("BaseTamedCreatureWeightCapacity_+%",v.TameWeight),new KeyValuePair<string,int>("BaseTamedCreatureFoodConsumption_+%",v.TameHunger),new KeyValuePair<string,int>("BaseTamedCreatureWaterConsumption_+%",v.TameHunger)}){
+            // D_TamedCreatureModifiers passes these player stats to the player's tames (no DLC requirement on these rows)
+            if(pair.Value==0)continue;string key="(Value=\""+pair.Key+"\")";values[key]=(values.ContainsKey(key)?Convert.ToInt32(values[key]):0)+pair.Value;tame=true;
+        }
+        if(tame||v.Health!=100||v.Weight!=100||v.Speed!=100||v.Oxygen!=100||v.Food!=100||v.Water!=100)result[Stats]=Json().Serialize(s);
         if(v.Stamina!=100){
             var a=Obj(Json().DeserializeObject(actions));int changed=0;
             foreach(var r in Rows(a)){if(((string)r["Name"]).StartsWith("Mount_"))continue;foreach(var key in new[]{"BeginActionCost","EndActionCost","PerSecondCost"})if(r.ContainsKey(key)){r[key]=Convert.ToDecimal(r[key])*v.Stamina/100m;changed++;}}
