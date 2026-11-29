@@ -1,53 +1,53 @@
 {
-  "size": 4199906,
-  "version": "0.5.1",
-  "packageUrl": "https://raw.githubusercontent.com/d0ngkyu/icarus-field-hud/c6e22f3ef77fa806b03b3df986b8e939193d7a59/standalone/releases/0.5.1/package.zip",
-  "sha256": "111dbc898d59313f708da5744d1d49b4dc5fdc90e8317856ccb4fdb716c075a5",
+  "version": "0.5.2",
+  "sha256": "7918f12503d6725416e603f5c465ad14eaebf151cf8376ba42eee21974540960",
+  "packageUrl": "https://raw.githubusercontent.com/d0ngkyu/icarus-field-hud/8c6af884c2823d3e204da0a67716a4ad732bcb2e/standalone/releases/0.5.2/package.zip",
+  "size": 4199996,
   "files": [
     {
-      "size": 3155456,
-      "sha256": "fb80f3b324b0e80bfa415095dda90ac4b69604f67e3d63ca11758d42fad4927b",
-      "path": "IcarusSoloItems.exe"
+      "path": "IcarusSoloItems.exe",
+      "sha256": "22b6a3a7b22d80c4b0a81cc77cf1759de189480768a0395172e64fcc09f21bf3",
+      "size": 3155456
     },
     {
-      "size": 187392,
-      "sha256": "5aa02bf8227baf67c184df674e9d7cdf657464d36093986d236aba84a66358d4",
-      "path": "DesktopLauncher.exe"
+      "path": "DesktopLauncher.exe",
+      "sha256": "c65ab1badbcc99b69dab66d2d73e34972497a51275aa07da1676a78c8116228c",
+      "size": 187392
     },
     {
-      "size": 458685,
+      "path": "catalog.json",
       "sha256": "936e27db7f8aaf19ed8cb693caedcbb88eb05d473eb05bd23c7908c9592a76c5",
-      "path": "catalog.json"
+      "size": 458685
     },
     {
-      "size": 11002,
-      "sha256": "b928ccd4b17f2b2facdeda08e9bb017dc75ee1a54777ed5c3a337f835675ef69",
-      "path": "README.md"
+      "path": "README.md",
+      "sha256": "52590f2eb60dfe1ebd96a3780b1ec0cc455e75475c67b134a478153e21ebbfcd",
+      "size": 11216
     },
     {
-      "size": 18119,
+      "path": "Scripts/main.lua",
       "sha256": "733c4c638ece18d1fb1e07a2da8e832e8c297ffd498c1869ed8ad5b309b21056",
-      "path": "Scripts/main.lua"
+      "size": 18119
     },
     {
-      "size": 94779,
+      "path": "Scripts/catalog.lua",
       "sha256": "17b6ec004b26ceba8f966ee89ccdaa5a29381d2e47abd55555b8f73ab748b40c",
-      "path": "Scripts/catalog.lua"
+      "size": 94779
     },
     {
-      "size": 4541952,
+      "path": "tools/repak.exe",
       "sha256": "fcd538e5994b9bb833622d425ae346f4e0692f02d4b0025114a559f9b6286022",
-      "path": "tools/repak.exe"
+      "size": 4541952
     },
     {
-      "size": 1095,
+      "path": "tools/LICENSE-MIT",
       "sha256": "a5d6edefbaef9f29630341b86722c4039844b7b520d79b1a3bfd6b87cab62db6",
-      "path": "tools/LICENSE-MIT"
+      "size": 1095
     },
     {
-      "size": 9899,
+      "path": "tools/LICENSE-APACHE",
       "sha256": "20fe7b00e904ed690e3b9fd6073784d3fc428141dbd10b81c01fd143d0797f58",
-      "path": "tools/LICENSE-APACHE"
+      "size": 9899
     }
   ]
 }
