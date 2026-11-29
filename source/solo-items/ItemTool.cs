@@ -228,8 +228,10 @@ public partial class ItemTool : Form {
         if(r.Count!=1||!r[Tuner.Stats].Contains("BaseTamedCreatureFertilizationRecoverySpeed_+%\\\")\":900"))throw new Exception("Recovery 10%: "+(r.Count>0?r[Tuner.Stats]:""));
         r=Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues{Recovery=50});
         if(!r[Tuner.Stats].Contains("\":100}")||!r[Tuner.Stats].Contains("RecoverySpeed_+%\\\")\":100"))throw new Exception("Recovery 50%");
+        r=Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues{Recovery=1});
+        if(!r[Tuner.Stats].Contains("RecoverySpeed_+%\\\")\":9900"))throw new Exception("Recovery 1%");
         if(Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues()).Count!=0)throw new Exception("Recovery default");
-        foreach(int n in new[]{9,101}){bool bad=false;try{new TuneValues{Recovery=n}.Validate();}catch{bad=true;}if(!bad)throw new Exception("Recovery range");}
+        foreach(int n in new[]{0,101}){bool bad=false;try{new TuneValues{Recovery=n}.Validate();}catch{bad=true;}if(!bad)throw new Exception("Recovery range");}
         if(Tuner.Json().Deserialize<TuneValues>("{\"Health\":200}").Recovery!=100)throw new Exception("Old settings recovery");
     }
     static void GeneticsTest(){
@@ -266,7 +268,7 @@ public partial class ItemTool : Form {
         if(g("Dog","GestationPeriodSeconds")!=150||g("Dog","TameDurationInSeconds")!=150)throw new Exception("Default-only row times");
         if(Convert.ToInt32(def["GestationPeriodSeconds"])!=150)throw new Exception("Defaults scaled");
         var h=Tuner.Transform(stats,null,null,null,null,null,new TuneValues{Health=1000});if(!h.ContainsKey(Tuner.Stats))throw new Exception("Health 10x");
-        foreach(var bad in new[]{new TuneValues{Health=1001},new TuneValues{Gestation=9},new TuneValues{Growth=101}}){bool x=false;try{bad.Validate();}catch{x=true;}if(!x)throw new Exception("Animal/health range");}
+        foreach(var bad in new[]{new TuneValues{Health=1001},new TuneValues{Gestation=0},new TuneValues{Growth=101}}){bool x=false;try{bad.Validate();}catch{x=true;}if(!x)throw new Exception("Animal/health range");}
     }
     [STAThread] public static int Main(string[] args) {
         try {

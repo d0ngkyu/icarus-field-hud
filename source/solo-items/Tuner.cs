@@ -24,7 +24,7 @@ public sealed class TuneValues {
     public const int MaxTalent=60, MinTalent=-30;
     public bool IsDefault {get{return Health==100&&Stamina==100&&Oxygen==100&&Food==100&&Water==100&&Weight==100&&Durability==100&&Speed==100&&Talent==0&&Gestation==100&&Growth==100&&Solo==0&&Genetics==60&&Recovery==100;}}
     public void Validate(){
-        if(Recovery<10||Recovery>100||Health<100||Health>1000||Solo<0||Solo>1||Genetics<60||Genetics>120||Gestation<10||Gestation>100||Growth<10||Growth>100||Weight<100||Weight>500||Durability<100||Durability>500||Speed<100||Speed>200||Talent<MinTalent||Talent>MaxTalent||new[]{Stamina,Oxygen,Food,Water}.Any(x=>x<0||x>100)) throw new Exception("설정 범위를 확인해 주세요.");
+        if(Recovery<1||Recovery>100||Health<100||Health>1000||Solo<0||Solo>1||Genetics<60||Genetics>120||Gestation<1||Gestation>100||Growth<1||Growth>100||Weight<100||Weight>500||Durability<100||Durability>500||Speed<100||Speed>200||Talent<MinTalent||Talent>MaxTalent||new[]{Stamina,Oxygen,Food,Water}.Any(x=>x<0||x>100)) throw new Exception("설정 범위를 확인해 주세요.");
     }
 }
 public sealed class TuneRecord {

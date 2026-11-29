@@ -58,7 +58,7 @@ public partial class ItemTool {
             case 4:SettingRow("가방에 들 수 있는 무게","Weight",100,500,new[]{100,200,500},new[]{"기본","2배","5배"},112);break;
             case 5:SettingRow("도구 · 무기 · 방어구 최대 내구도","Durability",100,500,new[]{100,200,500},new[]{"기본","2배","5배"},112);break;
             case 6:SettingRow("달리기 속도","Speed",100,200,new[]{100,150,200},new[]{"기본","1.5배","2배"},112);break;
-            case 8:SettingRow("임신 기간 (원래 시간의 %)","Gestation",10,100,new[]{100,50,10},new[]{"기본","절반","10분의 1"},66);SettingRow("출산 후 다시 임신까지 대기 (원래 시간의 %)","Recovery",10,100,new[]{100,50,10},new[]{"기본","절반","10분의 1"},150);SettingRow("새끼가 자라는 시간 (원래 시간의 %)","Growth",10,100,new[]{100,50,10},new[]{"기본","절반","10분의 1"},234);SettingRow("유전 능력치 합계 상한","Genetics",60,120,new[]{60,90,120},new[]{"기본 60","90","120"},318);
+            case 8:SettingRow("임신 기간 (원래 시간의 %)","Gestation",1,100,new[]{100,10,1},new[]{"기본","10분의 1","최소 1%"},66);SettingRow("출산 후 다시 임신까지 대기 (원래 시간의 %)","Recovery",1,100,new[]{100,10,1},new[]{"기본","10분의 1","최소 1%"},150);SettingRow("새끼가 자라는 시간 (원래 시간의 %)","Growth",1,100,new[]{100,10,1},new[]{"기본","10분의 1","최소 1%"},234);SettingRow("유전 능력치 합계 상한","Genetics",60,120,new[]{60,90,120},new[]{"기본 60","90","120"},318);
                 PanelLabel("길들인 동물만 · 게임 재실행 후 적용 · 출산 후 대기는 Homestead DLC 필요 · 유전 상한은 새 새끼부터",26,396,910,18,9,false).ForeColor=muted;break;
             case 7:SettingRow("재능 포인트 더하기 · 빼기","Talent",TuneValues.MinTalent,TuneValues.MaxTalent,new[]{-10,0,30},new[]{"-10","기본","+30"},105);SoloRow(222);
                 PanelLabel("재능 포인트는 -30 ~ +60. 줄이기 전에는 게임에서 재능을 먼저 초기화하세요.\n솔로 포인트는 숫자를 고를 수 없고, 레벨당 재능 포인트와 같은 속도로 쌓이게만 바꿀 수 있습니다.",26,318,910,56,11,false).ForeColor=muted;break;
@@ -85,7 +85,7 @@ public partial class ItemTool {
         bool compact=activeTab==3||activeTab==8||activeTab==7;
         PanelLabel(text,26,y,600,30,12,true);
         var current=PanelLabel("",730,y-5,224,compact?36:55,compact?19:30,true);current.TextAlign=ContentAlignment.MiddleRight;current.ForeColor=gold;current.Font=new Font("Bahnschrift",compact?20:30,FontStyle.Bold);
-        var slider=new TrackBar{Minimum=min,Maximum=max,Value=value,TickStyle=TickStyle.None,SmallChange=key=="Talent"||key=="Genetics"?1:10,LargeChange=key=="Talent"?5:25,BackColor=panel,AccessibleName=text};slider.SetBounds(20,y+(compact?38:69),535,40);tuningPanel.Controls.Add(slider);
+        var slider=new TrackBar{Minimum=min,Maximum=max,Value=value,TickStyle=TickStyle.None,SmallChange=key=="Talent"||key=="Genetics"||key=="Gestation"||key=="Recovery"||key=="Growth"?1:10,LargeChange=key=="Talent"?5:25,BackColor=panel,AccessibleName=text};slider.SetBounds(20,y+(compact?38:69),535,40);tuningPanel.Controls.Add(slider);
         var choices=new List<Button>();
         Action show=()=>{
             current.Text=key=="Genetics"?slider.Value.ToString():key=="Talent"?(slider.Value>0?"+"+slider.Value:slider.Value.ToString()):slider.Value==0?"OFF":slider.Value+"%";
