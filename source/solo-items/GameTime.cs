@@ -7,8 +7,7 @@ using System.Windows.Forms;
 public partial class ItemTool {
     public static string TimeRequest(string cmd,int value){
         if(cmd=="HOUR"&&(value<0||value>23))throw new Exception("시각은 0~23시입니다.");
-        if(cmd=="SPEED"&&(value<25||value>400))throw new Exception("속도는 25~400%입니다.");
-        if(cmd!="HOUR"&&cmd!="SPEED")throw new Exception("알 수 없는 요청입니다.");
+        if(cmd!="HOUR")throw new Exception("알 수 없는 요청입니다.");
         return Guid.NewGuid().ToString("N")+"|"+DateTimeOffset.UtcNow.ToUnixTimeSeconds()+"|"+cmd+"|"+value;
     }
     void SendTime(string request){
@@ -27,14 +26,10 @@ public partial class ItemTool {
         var hourBox=new NumericUpDown{Minimum=0,Maximum=23,Value=8,Font=Ui(12),BackColor=Color.FromArgb(32,42,53),ForeColor=ForeColor,AccessibleName="원하는 시각"};hourBox.SetBounds(26,198,90,34);tuningPanel.Controls.Add(hourBox);
         PanelLabel("시",122,202,40,28,12,false);
         PanelButton("이 시각으로",160,196,200,()=>{int h=(int)hourBox.Value;SendTime(TimeRequest("HOUR",h));message.Text=h+"시로 바꾸는 중…";});
-        PanelLabel("시간 흐르는 속도",26,262,400,28,12,true);
-        int[] speeds={50,100,200};string[] sl={"느리게 (하루 2배 길게)","기본","빠르게 (하루 절반)"};
-        for(int i=0;i<3;i++){int v=speeds[i];string name=sl[i];var b=PanelButton(name,26+i*310,298,298,()=>{SendTime(TimeRequest("SPEED",v));message.Text="시간 속도 "+v+"%로 바꾸는 중…";});b.Height=44;}
-        PanelLabel("속도는 낮·밤이 바뀌는 빠르기입니다. 게임을 다시 켜면 기본 속도로 돌아올 수 있어요. 그땐 다시 누르세요.",26,360,925,28,10,false).ForeColor=muted;
+        PanelLabel("시간 흐르는 속도 조절은 게임이 튕겨서 뺐습니다.",26,262,925,28,10,false).ForeColor=muted;
     }
     static void TimeTest(){
         if(!System.Text.RegularExpressions.Regex.IsMatch(TimeRequest("HOUR",6),@"^[a-f0-9]{32}\|\d+\|HOUR\|6$"))throw new Exception("Time request");
-        if(!TimeRequest("SPEED",200).EndsWith("|SPEED|200"))throw new Exception("Speed request");
-        foreach(var bad in new[]{Tuple.Create("HOUR",24),Tuple.Create("SPEED",10),Tuple.Create("X",1)}){bool x=false;try{TimeRequest(bad.Item1,bad.Item2);}catch{x=true;}if(!x)throw new Exception("Time range");}
+        foreach(var bad in new[]{Tuple.Create("HOUR",24),Tuple.Create("SPEED",100),Tuple.Create("X",1)}){bool x=false;try{TimeRequest(bad.Item1,bad.Item2);}catch{x=true;}if(!x)throw new Exception("Time range");}
     }
 }

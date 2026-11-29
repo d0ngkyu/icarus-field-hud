@@ -245,7 +245,7 @@ local function runTeleport()
     end) end)
     if not ok then busy = false; writeStatus('-', 'ERROR', 0, err) end
 end
--- Game time (single-player tool only): id|time|HOUR|0-23  /  id|time|SPEED|percent(25-400)
+-- Game time (single-player tool only): id|time|HOUR|0-23. SPEED is refused: SetTimeScale crashed the game.
 local function processTime()
     local text = readLine(timeReq, 256)
     os.remove(timeReq)
@@ -267,14 +267,8 @@ local function processTime()
             tod:SetTimeOfDayHour(n)
             writeStatus(id, 'SENT', 0, 'TIME')
         elseif cmd == 'SPEED' then
-            assert(n and n >= 25 and n <= 400, 'Speed must be 25-400%')
-            local base = tod:GetTimeScale()
-            local file = root .. 'time-base.txt'
-            -- remember the game's own scale once, so percentages are always of the original speed
-            local saved = tonumber(readLine(file, 32) or '')
-            if not saved or saved <= 0 then saved = base; writeLine(file, tostring(base)) end
-            tod:SetTimeScale(saved * n / 100)
-            writeStatus(id, 'SENT', 0, 'TIME')
+            -- SetTimeScale crashed the game (UTimeOfDaySubsystem::CalcSecondsPerGameDay, null curve). Never call it.
+            error('Time speed is disabled (it crashed the game)')
         else error('Unknown command') end
     end)
     if not ok then writeStatus(id or '-', 'ERROR', 0, err) end

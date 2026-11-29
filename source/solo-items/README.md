@@ -1,4 +1,6 @@
-# 아이카루스 싱글 도구 0.4.7
+# 아이카루스 싱글 도구 0.4.8
+
+0.4.8: 시간 속도 기능 제거. SetTimeScale이 게임을 튕기게 함(사용자 크래시 로그: UTimeOfDaySubsystem::CalcSecondsPerGameDay → FRichCurve::Eval). 시각 바꾸기만 유지.
 
 0.4.7: ‘게임 시간’ 탭. 게임을 켠 채로 시각 바꾸기(아침·낮·저녁·밤 또는 0~23시), 시간 흐르는 속도 50/100/200%(원래 속도 기준). 싱글 월드에서만, TimeOfDaySubsystem 사용.
 
