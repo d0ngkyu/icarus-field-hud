@@ -85,8 +85,10 @@ public static class Tuner {
         Scale(values,"(Value=\"BaseFoodConsumedPerStaminaUsed_+%\")",v.Food,false);
         Scale(values,"(Value=\"BaseWaterConsumedPerStaminaUsed_+%\")",v.Water,false);
         if(v.Recovery!=100){
-            // the game has no wait-time field; owned tames get the player's BaseTamedCreatureFertilizationRecoverySpeed_+% (D_TamedCreatureModifiers.Recovery_Speed)
-            string key="(Value=\"BaseTamedCreatureFertilizationRecoverySpeed_+%\")";int bonus=(int)Math.Round(10000m/v.Recovery)-100;
+            // the game has no wait-time field; owned tames get the player's BaseTamedCreatureFertilizationRecoverySpeed_+% (D_TamedCreatureModifiers.Recovery_Speed).
+            // Animal_Resting lists FertilizationRecoverySpeed_+% as a ModifierLifetimeAffector, which LENGTHENS the rest for positive values
+            // (seen in game with +9900%), so a shorter wait needs a negative value: lifetime x (1+bonus/100).
+            string key="(Value=\"BaseTamedCreatureFertilizationRecoverySpeed_+%\")";int bonus=v.Recovery-100;
             values[key]=(values.ContainsKey(key)?Convert.ToInt32(values[key]):0)+bonus;
         }
         if(v.Recovery!=100||v.Health!=100||v.Weight!=100||v.Speed!=100||v.Oxygen!=100||v.Food!=100||v.Water!=100)result[Stats]=Json().Serialize(s);

@@ -225,11 +225,11 @@ public partial class ItemTool : Form {
     static void RecoveryTest(){
         string stats="{\"Rows\":[{\"Name\":\"Base_Stats\",\"StatsGranted\":{\"(Value=\\\"BaseMaximumHealth_+\\\")\":100,\"(Value=\\\"BaseWeightCapacity_+\\\")\":1,\"(Value=\\\"SprintMovementSpeedCoefficient_%\\\")\":1,\"(Value=\\\"BaseOxygenConsumptionPerHour_+\\\")\":1,\"(Value=\\\"BaseFoodConsumptionPerHour_+\\\")\":1,\"(Value=\\\"BaseWaterConsumptionPerHour_+\\\")\":1}}]}";
         var r=Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues{Recovery=10});
-        if(r.Count!=1||!r[Tuner.Stats].Contains("BaseTamedCreatureFertilizationRecoverySpeed_+%\\\")\":900"))throw new Exception("Recovery 10%: "+(r.Count>0?r[Tuner.Stats]:""));
+        if(r.Count!=1||!r[Tuner.Stats].Contains("BaseTamedCreatureFertilizationRecoverySpeed_+%\\\")\":-90"))throw new Exception("Recovery 10%: "+(r.Count>0?r[Tuner.Stats]:""));
         r=Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues{Recovery=50});
-        if(!r[Tuner.Stats].Contains("\":100}")||!r[Tuner.Stats].Contains("RecoverySpeed_+%\\\")\":100"))throw new Exception("Recovery 50%");
+        if(!r[Tuner.Stats].Contains("BaseMaximumHealth_+\\\")\":100")||!r[Tuner.Stats].Contains("RecoverySpeed_+%\\\")\":-50"))throw new Exception("Recovery 50%");
         r=Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues{Recovery=1});
-        if(!r[Tuner.Stats].Contains("RecoverySpeed_+%\\\")\":9900"))throw new Exception("Recovery 1%");
+        if(!r[Tuner.Stats].Contains("RecoverySpeed_+%\\\")\":-99"))throw new Exception("Recovery 1%");
         if(Tuner.Transform(stats,null,null,null,null,null,null,null,new TuneValues()).Count!=0)throw new Exception("Recovery default");
         foreach(int n in new[]{0,101}){bool bad=false;try{new TuneValues{Recovery=n}.Validate();}catch{bad=true;}if(!bad)throw new Exception("Recovery range");}
         if(Tuner.Json().Deserialize<TuneValues>("{\"Health\":200}").Recovery!=100)throw new Exception("Old settings recovery");
