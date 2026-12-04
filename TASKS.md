@@ -1198,3 +1198,11 @@ A/B/C 모두 종료 프로토콜, 업데이트 실패 표시, 개인 월드 격�
 - 11-30 00:50 0.5.4 (사용자 "동물 스탯변경"): 동물 탭 번식/능력치 전환. 능력치: 체력·스태미나(0~300%)·공격력(0~200%)·물리 피해 감소(0~50%)·이동 속도(0~50%)·무게(0~300%)·배고픔/목마름(0~-90%). Base_Stats에 BaseTamedCreature* 더하기 → D_TamedCreatureModifiers(DLC 조건 없는 줄). self/layout(능력치 페이지 포함) 통과. 소스 e9f02ce, Actions 46278580207 → codex/solo-items 9730433. 게임 내 미검증(방향 반대 여부 확인 필요). 주의: 발행 전 claude/solo-talent를 codex/solo-items 위로 rebase해야 함.
 - 11-30 00:35 사용자 "수동업데이트": PC 설치 폴더(%LOCALAPPDATA%\Programs\IcarusSoloTools)가 0.4.6에 멈춰 있었음(updates 폴더엔 0.4.7~0.5.3 내려받기만 되고 적용 안 됨 → 자동 업데이트 적용 단계 문제, 원인 미조사). 0.5.4 패키지(해시 manifest 일치)의 exe·launcher·catalog·README·Scripts와 installed-version.json을 브리지로 직접 교체. 게임 폴더 모드 Lua는 게임 끈 채 앱 실행 시 자동 갱신.
 - 11-30 00:55 0.5.5 (사용자 "원하는 수치를 원하는 만큼"): 동물 탭 번식/능력치/유전 3페이지. 유전: 게임 켠 채로 15m 안 가장 가까운 동물(GeneticsComponent) 유전 7개 읽기/쓰기(0~100), genes.txt READ/SET, 싱글·호스트만, 적용 후 OnRep_GeneticValues·OnCreatureLevelUpdated. 수치당 게임 상한·합계 상한 재검증 여부 미확인. Lua 29/29, self/layout 통과. Actions 46279564219 → codex/solo-items 9d26529. PC 설치 폴더에 0.5.5 직접 설치(해시 확인).
+
+## PATCH-CHECK-2026-12-04 · Claude (예약 점검, 클라우드·PC 접근 없음)
+- 패치: Week 261 (5주년) 빌드 V3.0.39.161024-rel-DangerousHorizons. 정확한 배포 시각은 Steam/patchbot에서 직접 확인 못 함(기사 12-04, 주간 일정상 12-03~04 추정). 핫픽스는 찾지 못함. 근거(제3자 기사): https://consolepcgaming.com/icarus-ue5-upgrade-is-still-in-testing-as-week-261-adds-mammoth-breeding/ (patchbot 목록은 아직 260까지만 보임)
+- 주요: 털매머드 번식 활성화(목장 작업대 매머드 혈청, 모든 표현형, 매머드·사체에 표현형 표시, Phenotyper·유전 연구), Elysium 보안문·유리 발소리·안장 탈것 털 마스크 수정, 곰 탈것 애니메이션, 거북/토끼 펫, 개 목걸이·반다나, 여우 크기 수정, 양어장·정원 폭포·테라리엄·바이옴 인조 바위·두꺼운 유리벽·아크 용광로 T5 모델. UE5 전환은 아직 소수 테스트 중(일반 배포 아님).
+- 대조: 새 지도/동굴/DLC, 엑조틱·메타 스폰·광맥·오일/효소 간헐천, 그래픽 설정 메뉴, 엔진/UE4SS 변경 언급 없음 → main.lua/map_observation.lua 지도 읽기, optimizer.js 영향 근거 없음.
+- 위험 판단: 동물 탭 낮음~중간. animals.lua는 MountData.RowName(종)과 GeneticsComponent.CreatureUniqueVariation(표현형 번호)을 종 구분 없이 읽고, breeding-model.test.cjs 기준 교배 모델도 종 목록에 묶여 있지 않아 매머드가 새로 번식 가능해져도 코드상 막힐 곳은 못 찾음. 다만 매머드 표현형 이름·탈것 정보 창(UMG_StatDisplayMount 등)이 바뀌었는지는 실게임으로만 확인 가능. 새 건축물 아이템은 HUD 목록/아이콘 누락 수준. UE5가 정식 배포되면 UE4SS·클래스 이름 전체가 깨질 수 있어 그때 최우선 점검 필요.
+- 한 일: 기록만. 코드 수정·배포 안 함(깨짐 근거 없음).
+- 사용자 확인: 게임을 한 번 켠 뒤 HUD 설정 › 문제 해결 › '게임 업데이트 호환' 줄이 '정상'인지, 길들인 매머드가 있으면 탈것 정보 창을 열어 동물 탭에 능력치·표현형이 나오는지.
